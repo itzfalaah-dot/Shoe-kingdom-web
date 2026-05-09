@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Page Builder – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .section-slot { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .section-slot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-slot-title { font-size: 14px; font-weight: 600; color: #fff; }
+    .product-select-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 300px; overflow-y: auto; padding: 10px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .product-select-item { position: relative; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+    .product-select-item.selected { border-color: var(--gold); }
+    .product-select-item img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--surface); }
+    .product-select-item .pname { font-size: 10px; padding: 4px; text-align: center; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .product-select-item .check { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; background: var(--gold); border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 10px; color: #000; font-weight: 700; }
+    .product-select-item.selected .check { display: flex; }
+    .banner-row { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; }
+    .banner-row img { width: 80px; height: 48px; object-fit: cover; border-radius: 4px; background: var(--surface); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Home Page Builder</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-primary" onclick="saveHomePage()">💾 Save All Changes</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- FEATURED TABS (Best Seller / New Arrival / Most Wanted) -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h3>⭐ Featured Products Tabs</h3>
+          <span style="font-size:12px;color:var(--muted)">Select up to 8 products per tab</span>
+        </div>
+        <div class="admin-section-body">
+          <div class="admin-tabs">
+            <div class="admin-tab active" onclick="switchFeatTab('bestseller',this)">Best Seller</div>
+            <div class="admin-tab" onclick="switchFeatTab('newarrival',this)">New Arrival</div>
+            <div class="admin-tab" onclick="switchFeatTab('mostwanted',this)">Most Wanted</div>
+          </div>
+          <div id="featProductGrid" class="product-select-grid"><div class="admin-spinner" style="grid-column:1/-1;margin:20px auto"></div></div>
+          <div style="margin-top:10px;font-size:12px;color:var(--muted)">Selected: <span id="featSelectedCount">0</span>/8 products</div>
+        </div>
+      </div>
+
+      <!-- 6 COLLECTION SECTIONS -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h3>📦 Collection Showcase Sections</h3>
+          <span style="font-size:12px;color:var(--muted)">Up to 6 sections, 8 products each</span>
+        </div>
+        <div class="admin-section-body">
+          <div id="collectionSlots"></div>
+        </div>
+      </div>
+
+      <!-- PROMO BANNERS (2 banners) -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h3>🖼️ Promo Banners (2 side-by-side)</h3>
+        </div>
+        <div class="admin-section-body">
+          <div id="promoBannerFields">
+            ${[0,1].map(i => `
+              <div class="banner-row" id="promoBannerRow${i}">
+                <img id="promoBannerPreview${i}" src="" alt="" onerror="this.style.background='var(--border)'">
+                <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div class="form-group" style="margin:0"><label class="form-label">Image URL</label><input type="url" class="form-input" id="promoBannerImg${i}" placeholder="https://i.postimg.cc/..." onchange="previewBanner(${i})"></div>
+                  <div class="form-group" style="margin:0"><label class="form-label">Title</label><input type="text" class="form-input" id="promoBannerTitle${i}" placeholder="e.g. Summer Bags"></div>
+                  <div class="form-group" style="margin:0"><label class="form-label">Subtitle</label><input type="text" class="form-input" id="promoBannerSub${i}" placeholder="Shop the collection"></div>
+                  <div class="form-group" style="margin:0"><label class="form-label">Link</label><input type="text" class="form-input" id="promoBannerLink${i}" placeholder="products.html?collection=..."></div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="adminOverlay"></div>
+
+<!-- PRODUCT PICKER MODAL for collection sections -->
+<div class="admin-modal" id="pickerModal" style="max-width:700px">
+  <div class="modal-header">
+    <h3 class="modal-title">Pick Products</h3>
+    <button class="modal-close" onclick="closePickerModal()">&times;</button>
+  </div>
+  <div class="admin-search" style="margin-bottom:14px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search products..." id="pickerSearch" oninput="filterPickerProducts(this.value)">
+  </div>
+  <div id="pickerGrid" class="product-select-grid" style="max-height:400px"></div>
+  <div style="margin-top:10px;font-size:12px;color:var(--muted)">Selected: <span id="pickerCount">0</span>/8</div>
+  <div class="modal-footer">
+    <button class="btn btn-dark" onclick="closePickerModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="confirmPickerSelection()">Confirm Selection</button>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML } from './admin.js';
+import { doc, getDoc, setDoc, collection, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('homepage');
+
+let allProducts = [];
+let hpData = { bestseller:[], newarrival:[], mostwanted:[], collections:[], promoBanners:[] };
+let currentFeatTab = 'bestseller';
+let pickerSlotIdx = null;
+let pickerSelected = [];
+let allCollections = [];
+
+requireAuth(async () => {
+  initSidebar();
+  await Promise.all([loadProducts(), loadCollections(), loadHPSettings()]);
+  renderCollectionSlots();
+  renderFeatTab(currentFeatTab);
+  loadPromoBanners();
+});
+
+async function loadProducts() {
+  const snap = await getDocs(query(collection(db, 'products'), where('active', '==', true)));
+  allProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+async function loadCollections() {
+  const snap = await getDocs(collection(db, 'collections'));
+  allCollections = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+async function loadHPSettings() {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'homepage'));
+    if (snap.exists()) hpData = { bestseller:[], newarrival:[], mostwanted:[], collections:[], promoBanners:[], ...snap.data() };
+    if (!hpData.collections || hpData.collections.length === 0) {
+      hpData.collections = Array.from({length:6}, () => ({ collectionName:'', label:'', active:false, productIds:[] }));
+    }
+    while (hpData.collections.length < 6) hpData.collections.push({ collectionName:'', label:'', active:false, productIds:[] });
+  } catch(e) {}
+}
+
+// ---- FEATURED TABS ----
+window.switchFeatTab = function(tab, btn) {
+  currentFeatTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeatTab(tab);
+};
+
+function renderFeatTab(tab) {
+  const selected = hpData[tab] || [];
+  const grid = document.getElementById('featProductGrid');
+  grid.innerHTML = allProducts.map(p => {
+    const isSel = selected.includes(p.id);
+    return `<div class="product-select-item ${isSel?'selected':''}" onclick="toggleFeatProduct('${p.id}',this)" data-id="${p.id}">
+      <img src="${p.images?.[0]||''}" alt="" onerror="this.style.background='var(--border)'">
+      <div class="pname">${p.name}</div>
+      <div class="check">✓</div>
+    </div>`;
+  }).join('');
+  updateFeatCount();
+}
+
+window.toggleFeatProduct = function(id, el) {
+  const selected = hpData[currentFeatTab] || [];
+  const idx = selected.indexOf(id);
+  if (idx > -1) { selected.splice(idx, 1); el.classList.remove('selected'); }
+  else {
+    if (selected.length >= 8) { adminToast('Max 8 products per tab', 'error'); return; }
+    selected.push(id); el.classList.add('selected');
+  }
+  hpData[currentFeatTab] = selected;
+  updateFeatCount();
+};
+
+function updateFeatCount() {
+  document.getElementById('featSelectedCount').textContent = (hpData[currentFeatTab]||[]).length;
+}
+
+// ---- COLLECTION SLOTS ----
+function renderCollectionSlots() {
+  const container = document.getElementById('collectionSlots');
+  container.innerHTML = hpData.collections.map((sec, i) => `
+    <div class="section-slot" id="slot_${i}">
+      <div class="section-slot-header">
+        <div class="section-slot-title">Section ${i+1}</div>
+        <label class="toggle" title="Show on homepage">
+          <input type="checkbox" id="slotActive_${i}" ${sec.active?'checked':''} onchange="hpData.collections[${i}].active=this.checked">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Collection</label>
+          <select class="form-select" id="slotCol_${i}" onchange="hpData.collections[${i}].collectionName=this.value">
+            <option value="">Select Collection</option>
+            ${allCollections.map(c=>`<option value="${c.name}" ${sec.collectionName===c.name?'selected':''}>${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Section Label (optional)</label>
+          <input type="text" class="form-input" id="slotLabel_${i}" value="${sec.label||''}" placeholder="e.g. Featured" onchange="hpData.collections[${i}].label=this.value">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:12px;color:var(--muted)">Selected products: <strong style="color:#fff">${(sec.productIds||[]).length}</strong>/8</span>
+        <button class="btn btn-dark btn-sm" onclick="openPickerFor(${i})">Pick Products</button>
+      </div>
+      <div id="slotProducts_${i}" style="display:flex;gap:6px;flex-wrap:wrap">
+        ${(sec.productIds||[]).map(pid => {
+          const p = allProducts.find(x=>x.id===pid);
+          return p ? `<div style="text-align:center;font-size:10px;color:var(--muted);cursor:pointer" onclick="removeSlotProduct(${i},'${pid}')">
+            <img src="${p.images?.[0]||''}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;border:1px solid var(--border)" onerror="this.style.background='var(--border)'">
+            <div style="margin-top:3px;width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+          </div>` : '';
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+window.removeSlotProduct = function(slotIdx, pid) {
+  hpData.collections[slotIdx].productIds = (hpData.collections[slotIdx].productIds || []).filter(id => id !== pid);
+  renderCollectionSlots();
+};
+
+// ---- PRODUCT PICKER ----
+let pickerAllProducts = [];
+window.openPickerFor = function(slotIdx) {
+  pickerSlotIdx = slotIdx;
+  pickerSelected = [...(hpData.collections[slotIdx].productIds || [])];
+  pickerAllProducts = [...allProducts];
+  renderPickerGrid(pickerAllProducts);
+  document.getElementById('pickerSearch').value = '';
+  document.getElementById('pickerModal').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+};
+
+window.closePickerModal = function() {
+  document.getElementById('pickerModal').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+};
+
+window.filterPickerProducts = function(val) {
+  const filtered = allProducts.filter(p => p.name?.toLowerCase().includes(val.toLowerCase()));
+  renderPickerGrid(filtered);
+};
+
+function renderPickerGrid(products) {
+  document.getElementById('pickerGrid').innerHTML = products.map(p => {
+    const isSel = pickerSelected.includes(p.id);
+    return `<div class="product-select-item ${isSel?'selected':''}" onclick="togglePickerProduct('${p.id}',this)" data-id="${p.id}">
+      <img src="${p.images?.[0]||''}" alt="" onerror="this.style.background='var(--border)'">
+      <div class="pname">${p.name}</div>
+      <div class="check">✓</div>
+    </div>`;
+  }).join('');
+  document.getElementById('pickerCount').textContent = pickerSelected.length;
+}
+
+window.togglePickerProduct = function(id, el) {
+  const idx = pickerSelected.indexOf(id);
+  if (idx > -1) { pickerSelected.splice(idx, 1); el.classList.remove('selected'); }
+  else {
+    if (pickerSelected.length >= 8) { adminToast('Max 8 products', 'error'); return; }
+    pickerSelected.push(id); el.classList.add('selected');
+  }
+  document.getElementById('pickerCount').textContent = pickerSelected.length;
+};
+
+window.confirmPickerSelection = function() {
+  hpData.collections[pickerSlotIdx].productIds = [...pickerSelected];
+  closePickerModal();
+  renderCollectionSlots();
+};
+
+// ---- PROMO BANNERS ----
+function loadPromoBanners() {
+  const banners = hpData.promoBanners || [];
+  [0,1].forEach(i => {
+    const b = banners[i] || {};
+    if (b.image) { document.getElementById(`promoBannerImg${i}`).value = b.image; document.getElementById(`promoBannerPreview${i}`).src = b.image; }
+    if (b.title) document.getElementById(`promoBannerTitle${i}`).value = b.title;
+    if (b.subtitle) document.getElementById(`promoBannerSub${i}`).value = b.subtitle;
+    if (b.link) document.getElementById(`promoBannerLink${i}`).value = b.link;
+  });
+}
+
+window.previewBanner = function(i) {
+  const url = document.getElementById(`promoBannerImg${i}`).value;
+  document.getElementById(`promoBannerPreview${i}`).src = url;
+};
+
+// ---- SAVE ----
+window.saveHomePage = async function() {
+  // Sync collection slot values
+  hpData.collections.forEach((sec, i) => {
+    sec.collectionName = document.getElementById(`slotCol_${i}`)?.value || sec.collectionName;
+    sec.label = document.getElementById(`slotLabel_${i}`)?.value || sec.label;
+    sec.active = document.getElementById(`slotActive_${i}`)?.checked || false;
+  });
+
+  // Promo banners
+  hpData.promoBanners = [0,1].map(i => ({
+    image: document.getElementById(`promoBannerImg${i}`).value.trim(),
+    title: document.getElementById(`promoBannerTitle${i}`).value.trim(),
+    subtitle: document.getElementById(`promoBannerSub${i}`).value.trim(),
+    link: document.getElementById(`promoBannerLink${i}`).value.trim()
+  }));
+
+  try {
+    await setDoc(doc(db, 'settings', 'homepage'), { ...hpData, updatedAt: serverTimestamp() }, { merge: true });
+    adminToast('Home page saved!', 'success');
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+</script>
+</body>
+</html>

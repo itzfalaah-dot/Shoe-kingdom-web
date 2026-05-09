@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Settings – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Delivery Settings</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-primary" onclick="saveDelivery()">💾 Save Settings</button>
+      </div>
+    </div>
+
+    <div class="admin-content" style="max-width:720px">
+
+      <!-- BASIC CHARGES -->
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>🚚 Delivery Charges</h3></div>
+        <div class="admin-section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Standard Delivery Charge (LKR)</label>
+              <input type="number" class="form-input" id="standardCharge" placeholder="e.g. 350" min="0">
+              <p class="form-hint">Charge applied to all orders by default</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Free Delivery Threshold (LKR)</label>
+              <input type="number" class="form-input" id="freeThreshold" placeholder="e.g. 5000" min="0">
+              <p class="form-hint">Orders above this amount get free delivery</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estimated Delivery Time</label>
+            <input type="text" class="form-input" id="deliveryTime" placeholder="e.g. 2-4 working days">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Delivery Notes (shown at checkout)</label>
+            <textarea class="form-textarea" id="deliveryNotes" placeholder="e.g. Island-wide delivery available. Orders placed before 2PM are dispatched same day."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONE-BASED (OPTIONAL) -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h3>📍 Zone-Based Charges (Optional)</h3>
+          <label class="toggle"><input type="checkbox" id="zoneEnabled"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="admin-section-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Enable to set different charges for specific cities or regions.</p>
+          <div id="zoneSlots">
+            ${[1,2,3,4,5].map(i => `
+            <div style="display:grid;grid-template-columns:1fr 1fr 40px;gap:10px;margin-bottom:10px;align-items:end">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">${i===1?'City / Region':''}</label>
+                <input type="text" class="form-input" id="zone${i}Name" placeholder="e.g. Colombo">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">${i===1?'Charge (LKR)':''}</label>
+                <input type="number" class="form-input" id="zone${i}Charge" placeholder="0" min="0">
+              </div>
+              <div></div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- STORE PICKUP -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h3>🏪 Store Pickup</h3>
+          <label class="toggle"><input type="checkbox" id="pickupEnabled"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="admin-section-body">
+          <div class="form-group">
+            <label class="form-label">Store Address</label>
+            <input type="text" class="form-input" id="pickupAddress" placeholder="e.g. No. 42, Main Street, Badulla">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Pickup Instructions</label>
+            <textarea class="form-textarea" id="pickupInstructions" placeholder="e.g. Visit our store during working hours to collect your order." style="min-height:70px"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML } from './admin.js';
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('delivery');
+
+requireAuth(async () => { initSidebar(); await loadSettings(); });
+
+async function loadSettings() {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'delivery'));
+    if (!snap.exists()) return;
+    const s = snap.data();
+    document.getElementById('standardCharge').value = s.standardCharge || '';
+    document.getElementById('freeThreshold').value = s.freeThreshold || '';
+    document.getElementById('deliveryTime').value = s.deliveryTime || '';
+    document.getElementById('deliveryNotes').value = s.deliveryNotes || '';
+    document.getElementById('zoneEnabled').checked = s.zoneEnabled || false;
+    document.getElementById('pickupEnabled').checked = s.pickupEnabled || false;
+    document.getElementById('pickupAddress').value = s.pickupAddress || '';
+    document.getElementById('pickupInstructions').value = s.pickupInstructions || '';
+    const zones = s.zones || [];
+    zones.forEach((z, i) => {
+      if (i >= 5) return;
+      document.getElementById(`zone${i+1}Name`).value = z.name || '';
+      document.getElementById(`zone${i+1}Charge`).value = z.charge || '';
+    });
+  } catch(e) {}
+}
+
+window.saveDelivery = async function() {
+  const zones = [1,2,3,4,5].map(i => ({
+    name: document.getElementById(`zone${i}Name`).value.trim(),
+    charge: parseFloat(document.getElementById(`zone${i}Charge`).value) || 0
+  })).filter(z => z.name);
+
+  const data = {
+    standardCharge: parseFloat(document.getElementById('standardCharge').value) || 0,
+    freeThreshold: parseFloat(document.getElementById('freeThreshold').value) || 0,
+    deliveryTime: document.getElementById('deliveryTime').value.trim(),
+    deliveryNotes: document.getElementById('deliveryNotes').value.trim(),
+    zoneEnabled: document.getElementById('zoneEnabled').checked,
+    zones,
+    pickupEnabled: document.getElementById('pickupEnabled').checked,
+    pickupAddress: document.getElementById('pickupAddress').value.trim(),
+    pickupInstructions: document.getElementById('pickupInstructions').value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    await setDoc(doc(db, 'settings', 'delivery'), data);
+    adminToast('Delivery settings saved!', 'success');
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+</script>
+</body>
+</html>

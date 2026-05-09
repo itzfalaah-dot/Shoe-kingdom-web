@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebarContainer"></div>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Dashboard</h2>
+      </div>
+      <div class="topbar-right">
+        <a href="../index.html" target="_blank" class="topbar-btn topbar-btn-outline">View Store ↗</a>
+        <div class="admin-avatar" id="adminAvatar">A</div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:rgba(201,168,76,0.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <span class="stat-trend up" id="orderTrend">↑</span>
+          </div>
+          <div class="stat-value" id="totalOrders">—</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:rgba(34,197,94,0.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <span class="stat-trend up">↑</span>
+          </div>
+          <div class="stat-value" id="totalRevenue">—</div>
+          <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:rgba(59,130,246,0.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </div>
+            <span class="stat-trend up">↑</span>
+          </div>
+          <div class="stat-value" id="totalProducts">—</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon" style="background:rgba(251,191,36,0.12)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <span class="stat-trend" id="pendingTrend" style="background:rgba(251,191,36,0.12);color:#FCD34D">!</span>
+          </div>
+          <div class="stat-value" id="pendingOrders">—</div>
+          <div class="stat-label">Pending Orders</div>
+        </div>
+      </div>
+
+      <!-- RECENT ORDERS + QUICK LINKS -->
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+
+        <!-- RECENT ORDERS -->
+        <div class="admin-table-box">
+          <div class="table-header">
+            <h3>Recent Orders</h3>
+            <a href="orders.html" class="btn btn-dark btn-sm">View All</a>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="recentOrdersBody"><tr><td colspan="6" style="text-align:center;padding:30px"><div class="admin-spinner" style="margin:0 auto"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- QUICK LINKS -->
+        <div>
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>Quick Actions</h3></div>
+            <div class="admin-section-body" style="display:flex;flex-direction:column;gap:10px">
+              <a href="products.html?action=add" class="btn btn-gold btn-full">+ Add New Product</a>
+              <a href="orders.html" class="btn btn-dark btn-full">📦 View All Orders</a>
+              <a href="banners.html" class="btn btn-dark btn-full">🖼️ Manage Banners</a>
+              <a href="homepage.html" class="btn btn-dark btn-full">🏠 Edit Home Page</a>
+              <a href="customize.html" class="btn btn-dark btn-full">🎨 Theme Settings</a>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>Messages</h3></div>
+            <div class="admin-section-body">
+              <div id="recentMessages"><div class="admin-spinner" style="margin:0 auto;width:24px;height:24px;border-width:2px"></div></div>
+              <a href="messages.html" class="btn btn-dark btn-full btn-sm" style="margin-top:12px">View All Messages</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db, auth } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, formatLKR, formatDateTime, buildSidebarHTML } from './admin.js';
+import { collection, getDocs, query, orderBy, limit, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('dashboard');
+
+requireAuth(async (user) => {
+  initSidebar();
+  const initial = (user.email || 'A')[0].toUpperCase();
+  document.getElementById('adminAvatar').textContent = initial;
+  await Promise.all([loadStats(), loadRecentOrders(), loadRecentMessages()]);
+});
+
+async function loadStats() {
+  try {
+    const [ordersSnap, productsSnap, pendingSnap] = await Promise.all([
+      getCountFromServer(collection(db, 'orders')),
+      getCountFromServer(collection(db, 'products')),
+      getCountFromServer(query(collection(db, 'orders'), where('status', '==', 'pending')))
+    ]);
+    document.getElementById('totalOrders').textContent = ordersSnap.data().count;
+    document.getElementById('totalProducts').textContent = productsSnap.data().count;
+    const pending = pendingSnap.data().count;
+    document.getElementById('pendingOrders').textContent = pending;
+    if (pending > 0) {
+      const badge = document.getElementById('pendingOrdersBadge');
+      if (badge) { badge.textContent = pending; badge.style.display = 'inline-flex'; }
+    }
+
+    // Revenue
+    const allOrders = await getDocs(query(collection(db, 'orders'), where('status', '!=', 'cancelled')));
+    const revenue = allOrders.docs.reduce((sum, d) => sum + (d.data().total || 0), 0);
+    document.getElementById('totalRevenue').textContent = formatLKR(revenue);
+  } catch(e) {}
+}
+
+async function loadRecentOrders() {
+  try {
+    const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(8)));
+    const tbody = document.getElementById('recentOrdersBody');
+    if (snap.empty) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">No orders yet</td></tr>'; return; }
+    tbody.innerHTML = snap.docs.map(d => {
+      const o = d.data();
+      const statusClass = `status-${o.status}`;
+      return `<tr>
+        <td><a href="orders.html?id=${d.id}" style="color:var(--gold);font-family:monospace">#${d.id.slice(-6).toUpperCase()}</a></td>
+        <td>${o.customer?.firstName || ''} ${o.customer?.lastName || ''}<br><span style="font-size:11px;color:var(--muted)">${o.customer?.phone || ''}</span></td>
+        <td style="font-weight:600">${formatLKR(o.total)}</td>
+        <td style="text-transform:capitalize;font-size:12px">${o.payment?.method || '—'}</td>
+        <td><span class="status-badge ${statusClass}">${o.status}</span></td>
+        <td style="font-size:12px;color:var(--muted)">${formatDateTime(o.createdAt)}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function loadRecentMessages() {
+  try {
+    const snap = await getDocs(query(collection(db, 'messages'), orderBy('createdAt', 'desc'), limit(4)));
+    const container = document.getElementById('recentMessages');
+    if (snap.empty) { container.innerHTML = '<p style="color:var(--muted);font-size:12px;text-align:center">No messages yet</p>'; return; }
+    const unread = snap.docs.filter(d => !d.data().read).length;
+    if (unread > 0) {
+      const badge = document.getElementById('unreadMsgBadge');
+      if (badge) { badge.textContent = unread; badge.style.display = 'inline-flex'; }
+    }
+    container.innerHTML = snap.docs.map(d => {
+      const m = d.data();
+      return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-size:13px;font-weight:500;color:#fff">${m.name}</span>
+          ${!m.read ? '<span style="font-size:10px;background:var(--gold);color:#000;padding:1px 6px;border-radius:40px">New</span>' : ''}
+        </div>
+        <p style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.message}</p>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+</script>
+</body>
+</html>

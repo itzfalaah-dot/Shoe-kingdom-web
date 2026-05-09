@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .order-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .order-item-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .order-item-row:last-child { border-bottom: none; }
+    .order-item-row img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-sm); background: var(--bg); }
+    @media(max-width:768px){.order-detail-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Orders</h2>
+      </div>
+      <div class="topbar-right">
+        <span id="pendingCount" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <!-- FILTERS -->
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+        <div class="admin-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search by name or phone..." id="searchInput">
+        </div>
+        <select class="form-select" id="statusFilter" style="width:160px">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="processing">Processing</option>
+          <option value="shipped">Shipped</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select class="form-select" id="paymentFilter" style="width:160px">
+          <option value="">All Payments</option>
+          <option value="cod">COD</option>
+          <option value="bank">Bank Transfer</option>
+          <option value="payhere">PayHere</option>
+          <option value="koko">KOKO</option>
+          <option value="payzy">Payzy</option>
+        </select>
+      </div>
+
+      <div class="admin-table-box">
+        <div class="table-header">
+          <h3>All Orders (<span id="orderCount">0</span>)</h3>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="8" style="text-align:center;padding:40px"><div class="admin-spinner" style="margin:0 auto"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="admin-pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="adminOverlay" onclick="closeOrderModal()"></div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="admin-modal" id="orderModal" style="max-width:760px">
+  <div class="modal-header">
+    <h3 class="modal-title">Order Details</h3>
+    <button class="modal-close" onclick="closeOrderModal()">&times;</button>
+  </div>
+  <div id="orderDetailContent"><div class="admin-spinner"></div></div>
+  <div class="modal-footer">
+    <button class="btn btn-dark" onclick="closeOrderModal()">Close</button>
+    <button class="btn btn-gold" onclick="updateOrderStatus()">Update Status</button>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, formatLKR, formatDateTime, buildSidebarHTML } from './admin.js';
+import { collection, getDocs, getDoc, updateDoc, doc, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('orders');
+
+let allOrders = [], filteredOrders = [], currentPage = 1, viewingOrderId = null;
+const PAGE_SIZE = 15;
+
+requireAuth(async () => {
+  initSidebar();
+  await loadOrders();
+  initFilters();
+  const urlId = new URLSearchParams(window.location.search).get('id');
+  if (urlId) viewOrder(urlId);
+});
+
+async function loadOrders() {
+  try {
+    const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc')));
+    allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const pending = allOrders.filter(o => o.status === 'pending').length;
+    if (pending > 0) document.getElementById('pendingCount').textContent = `${pending} pending order${pending>1?'s':''}`;
+    applyFilters();
+  } catch(e) { adminToast('Failed to load orders', 'error'); }
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const payment = document.getElementById('paymentFilter').value;
+
+  filteredOrders = allOrders.filter(o => {
+    const name = `${o.customer?.firstName||''} ${o.customer?.lastName||''} ${o.customer?.phone||''}`.toLowerCase();
+    if (search && !name.includes(search) && !o.id.includes(search)) return false;
+    if (status && o.status !== status) return false;
+    if (payment && o.payment?.method !== payment) return false;
+    return true;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  document.getElementById('orderCount').textContent = filteredOrders.length;
+  const start = (currentPage-1)*PAGE_SIZE;
+  const page = filteredOrders.slice(start, start+PAGE_SIZE);
+  const tbody = document.getElementById('ordersBody');
+
+  if (!page.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="admin-empty"><h3>No orders found</h3></div></td></tr>'; return; }
+
+  tbody.innerHTML = page.map(o => `
+    <tr>
+      <td><span style="font-family:monospace;color:var(--gold);cursor:pointer" onclick="viewOrder('${o.id}')">#${o.id.slice(-6).toUpperCase()}</span></td>
+      <td>
+        <div style="font-weight:500;color:#fff">${o.customer?.firstName||''} ${o.customer?.lastName||''}</div>
+        <div style="font-size:11px;color:var(--muted)">${o.customer?.phone||''}</div>
+      </td>
+      <td>${o.items?.length || 0} item(s)</td>
+      <td style="font-weight:600">${formatLKR(o.total)}</td>
+      <td style="text-transform:capitalize;font-size:12px">${o.payment?.method||'—'}</td>
+      <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${formatDateTime(o.createdAt)}</td>
+      <td><button class="btn btn-dark btn-sm" onclick="viewOrder('${o.id}')">View</button></td>
+    </tr>`).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredOrders.length/PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+  if (total <= 1) { pag.innerHTML = ''; return; }
+  pag.innerHTML = Array.from({length:total},(_,i)=>
+    `<button class="page-btn ${i+1===currentPage?'active':''}" onclick="goPage(${i+1})">${i+1}</button>`
+  ).join('');
+}
+
+window.goPage = function(n) { currentPage = n; renderTable(); };
+
+function initFilters() {
+  ['searchInput','statusFilter','paymentFilter'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', applyFilters);
+    document.getElementById(id)?.addEventListener('change', applyFilters);
+  });
+}
+
+window.viewOrder = async function(id) {
+  viewingOrderId = id;
+  document.getElementById('orderDetailContent').innerHTML = '<div class="admin-spinner"></div>';
+  document.getElementById('orderModal').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+
+  try {
+    const snap = await getDoc(doc(db, 'orders', id));
+    if (!snap.exists()) { document.getElementById('orderDetailContent').innerHTML = '<p>Order not found</p>'; return; }
+    const o = { id: snap.id, ...snap.data() };
+    renderOrderDetail(o);
+  } catch(e) { document.getElementById('orderDetailContent').innerHTML = '<p style="color:var(--muted)">Failed to load order</p>'; }
+};
+
+function renderOrderDetail(o) {
+  document.getElementById('orderDetailContent').innerHTML = `
+    <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:monospace;font-size:18px;color:var(--gold);font-weight:700">#${o.id.slice(-6).toUpperCase()}</div>
+        <div style="font-size:12px;color:var(--muted)">${formatDateTime(o.createdAt)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="status-badge status-${o.status}" style="font-size:13px;padding:5px 14px">${o.status}</span>
+        <select class="form-select" id="newStatus" style="width:150px">
+          ${['pending','confirmed','processing','shipped','delivered','cancelled'].map(s =>
+            `<option value="${s}" ${o.status===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`
+          ).join('')}
+        </select>
+      </div>
+    </div>
+
+    <div class="order-detail-grid">
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Customer</h3></div>
+        <div class="admin-section-body" style="font-size:13px;line-height:2">
+          <div><strong style="color:#fff">${o.customer?.firstName} ${o.customer?.lastName}</strong></div>
+          <div>📞 <a href="tel:${o.customer?.phone}" style="color:var(--gold)">${o.customer?.phone}</a></div>
+          ${o.customer?.email ? `<div>✉️ ${o.customer.email}</div>` : ''}
+          <div style="margin-top:8px;color:var(--muted)">📍 ${o.address?.address1}, ${o.address?.city}</div>
+          ${o.notes ? `<div style="margin-top:8px;padding:10px;background:var(--bg);border-radius:4px;font-size:12px">📝 ${o.notes}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Payment</h3></div>
+        <div class="admin-section-body" style="font-size:13px;line-height:2">
+          <div><strong style="color:#fff;text-transform:capitalize">${o.payment?.method}</strong></div>
+          ${o.payment?.receiptUrl ? `<div><a href="${o.payment.receiptUrl}" target="_blank" style="color:var(--gold)">View Receipt ↗</a></div>` : ''}
+          <div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">
+            <div>Subtotal: ${formatLKR(o.subtotal)}</div>
+            <div>Delivery: ${o.delivery ? formatLKR(o.delivery) : 'Free'}</div>
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-top:4px">Total: ${formatLKR(o.total)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-section" style="margin-top:16px">
+      <div class="admin-section-header"><h3>Items (${o.items?.length})</h3></div>
+      <div class="admin-section-body">
+        ${(o.items||[]).map(item => `
+          <div class="order-item-row">
+            <img src="${item.image||''}" alt="" onerror="this.style.background='var(--border)'">
+            <div style="flex:1">
+              <div style="font-weight:500;color:#fff">${item.name}</div>
+              <div style="font-size:11px;color:var(--muted)">${item.size ? 'Size: '+item.size+' | ' : ''}Qty: ${item.qty} | ${formatLKR(item.price)} each</div>
+            </div>
+            <div style="font-weight:600;color:#fff">${formatLKR(item.price * item.qty)}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      ${o.customer?.phone ? `<a href="https://wa.me/${o.customer.phone.replace(/\D/g,'')}?text=Hi%20${o.customer.firstName}%2C%20regarding%20your%20Shoe%20Kingdom%20order%20%23${o.id.slice(-6).toUpperCase()}" target="_blank" class="btn btn-success btn-sm">WhatsApp Customer</a>` : ''}
+      ${o.customer?.phone ? `<a href="tel:${o.customer.phone}" class="btn btn-dark btn-sm">Call Customer</a>` : ''}
+    </div>`;
+}
+
+window.closeOrderModal = function() {
+  document.getElementById('orderModal').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+};
+
+window.updateOrderStatus = async function() {
+  if (!viewingOrderId) return;
+  const newStatus = document.getElementById('newStatus').value;
+  try {
+    await updateDoc(doc(db, 'orders', viewingOrderId), { status: newStatus });
+    adminToast(`Status updated to "${newStatus}"`, 'success');
+    const idx = allOrders.findIndex(o => o.id === viewingOrderId);
+    if (idx > -1) allOrders[idx].status = newStatus;
+    applyFilters();
+    closeOrderModal();
+  } catch(e) { adminToast('Failed to update status', 'error'); }
+};
+</script>
+</body>
+</html>

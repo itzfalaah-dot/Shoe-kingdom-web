@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Policies – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .policy-tab-panel { display: none; }
+    .policy-tab-panel.active { display: block; }
+    .rich-toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    .rich-btn { padding: 5px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; color: var(--text); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+    .rich-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+    .rich-editor { min-height: 360px; background: var(--bg); border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); padding: 16px; color: var(--text); outline: none; font-size: 14px; line-height: 1.8; }
+    .rich-editor h2 { color: #fff; font-size: 18px; margin: 16px 0 8px; }
+    .rich-editor h3 { color: #fff; font-size: 15px; margin: 12px 0 6px; }
+    .rich-editor p { margin-bottom: 12px; }
+    .rich-editor ul { margin: 8px 0 12px 20px; }
+    .rich-editor ul li { margin-bottom: 6px; list-style: disc; }
+    .rich-editor a { color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Policies</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-primary" onclick="saveCurrentPolicy()">💾 Save Policy</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <!-- POLICY TABS -->
+      <div class="admin-tabs" id="policyTabs">
+        <div class="admin-tab active" onclick="switchPolicy('return',this)">Return</div>
+        <div class="admin-tab" onclick="switchPolicy('shipping',this)">Shipping</div>
+        <div class="admin-tab" onclick="switchPolicy('privacy',this)">Privacy</div>
+        <div class="admin-tab" onclick="switchPolicy('terms',this)">Terms</div>
+        <div class="admin-tab" onclick="switchPolicy('exchange',this)">Exchange</div>
+        <div class="admin-tab" onclick="switchPolicy('warranty',this)">Warranty</div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h3 id="policyTitle">Return Policy</h3>
+          <a href="../policy.html?type=return" target="_blank" class="btn btn-dark btn-sm" id="previewLink">Preview ↗</a>
+        </div>
+        <div class="admin-section-body">
+          <!-- RICH TEXT TOOLBAR -->
+          <div class="rich-toolbar">
+            <button class="rich-btn" onclick="execCmd('bold')"><strong>B</strong></button>
+            <button class="rich-btn" onclick="execCmd('italic')"><em>I</em></button>
+            <button class="rich-btn" onclick="execCmd('underline')"><u>U</u></button>
+            <button class="rich-btn" onclick="execCmd('formatBlock','h2')">H2</button>
+            <button class="rich-btn" onclick="execCmd('formatBlock','h3')">H3</button>
+            <button class="rich-btn" onclick="execCmd('formatBlock','p')">P</button>
+            <button class="rich-btn" onclick="execCmd('insertUnorderedList')">• List</button>
+            <button class="rich-btn" onclick="execCmd('insertOrderedList')">1. List</button>
+            <button class="rich-btn" onclick="insertLink()">🔗 Link</button>
+            <button class="rich-btn" onclick="execCmd('removeFormat')">Clear</button>
+          </div>
+          <div class="rich-editor" id="policyEditor" contenteditable="true"></div>
+          <p class="form-hint" style="margin-top:8px">Use the toolbar above to format your policy content. Changes are saved per policy tab.</p>
+        </div>
+      </div>
+
+      <!-- QUICK TEMPLATES -->
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>📋 Quick Templates</h3></div>
+        <div class="admin-section-body">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn btn-dark btn-sm" onclick="loadTemplate('return')">Load Return Template</button>
+            <button class="btn btn-dark btn-sm" onclick="loadTemplate('shipping')">Load Shipping Template</button>
+            <button class="btn btn-dark btn-sm" onclick="loadTemplate('privacy')">Load Privacy Template</button>
+            <button class="btn btn-dark btn-sm" onclick="loadTemplate('terms')">Load Terms Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML } from './admin.js';
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('policies');
+
+const LABELS = { return:'Return Policy', shipping:'Shipping Policy', privacy:'Privacy Policy', terms:'Terms & Conditions', exchange:'Exchange Policy', warranty:'Warranty Policy' };
+let currentPolicy = 'return';
+const policyCache = {};
+
+requireAuth(async () => { initSidebar(); await loadPolicy('return'); });
+
+async function loadPolicy(type) {
+  if (policyCache[type]) { document.getElementById('policyEditor').innerHTML = policyCache[type]; return; }
+  try {
+    const snap = await getDoc(doc(db, 'policies', type));
+    const content = snap.exists() ? (snap.data().content || '') : '';
+    policyCache[type] = content;
+    document.getElementById('policyEditor').innerHTML = content;
+  } catch(e) {}
+}
+
+window.switchPolicy = async function(type, btn) {
+  // Save current before switching
+  policyCache[currentPolicy] = document.getElementById('policyEditor').innerHTML;
+  currentPolicy = type;
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('policyTitle').textContent = LABELS[type];
+  document.getElementById('previewLink').href = `../policy.html?type=${type}`;
+  await loadPolicy(type);
+};
+
+window.saveCurrentPolicy = async function() {
+  const content = document.getElementById('policyEditor').innerHTML;
+  try {
+    await setDoc(doc(db, 'policies', currentPolicy), { content, updatedAt: serverTimestamp() });
+    policyCache[currentPolicy] = content;
+    adminToast(`${LABELS[currentPolicy]} saved!`, 'success');
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+
+window.execCmd = function(cmd, val = null) {
+  document.getElementById('policyEditor').focus();
+  document.execCommand(cmd, false, val);
+};
+
+window.insertLink = function() {
+  const url = prompt('Enter URL:');
+  if (url) document.execCommand('createLink', false, url);
+};
+
+const TEMPLATES = {
+  return: `<h2>Return Policy</h2><p>At Shoe Kingdom, we want you to be completely satisfied with your purchase. If you are not satisfied, we offer returns within 7 days of delivery.</p><h3>Eligibility</h3><ul><li>Items must be unused and in original packaging</li><li>Tags must be intact</li><li>Receipt or proof of purchase required</li></ul><h3>Process</h3><p>Contact us via WhatsApp or phone with your order number. We will guide you through the return process.</p><h3>Refunds</h3><p>Refunds will be processed within 5-7 working days after we receive the returned item.</p>`,
+  shipping: `<h2>Shipping Policy</h2><p>Shoe Kingdom offers island-wide delivery across Sri Lanka.</p><h3>Delivery Times</h3><ul><li>Colombo & Western Province: 1-2 working days</li><li>Other provinces: 2-4 working days</li><li>Remote areas: 3-5 working days</li></ul><h3>Delivery Charges</h3><p>Standard delivery charge applies. Free delivery on orders above LKR 5,000.</p><h3>Order Tracking</h3><p>Once your order is shipped, we will contact you via phone or WhatsApp with tracking details.</p>`,
+  privacy: `<h2>Privacy Policy</h2><p>Shoe Kingdom is committed to protecting your privacy. This policy explains how we collect and use your information.</p><h3>Information We Collect</h3><ul><li>Name and contact details when you place an order</li><li>Delivery address</li><li>Payment information (processed securely)</li></ul><h3>How We Use Your Information</h3><ul><li>To process and deliver your orders</li><li>To send order updates via WhatsApp or phone</li><li>To improve our service</li></ul><h3>Data Security</h3><p>Your data is stored securely and never shared with third parties except for delivery purposes.</p>`,
+  terms: `<h2>Terms & Conditions</h2><p>By using the Shoe Kingdom website, you agree to these terms and conditions.</p><h3>Products</h3><p>All products are subject to availability. Prices may change without notice.</p><h3>Orders</h3><p>Orders are confirmed once payment is verified. We reserve the right to cancel orders in cases of pricing errors or stock unavailability.</p><h3>Liability</h3><p>Shoe Kingdom is not liable for delays caused by courier services or circumstances beyond our control.</p><h3>Contact</h3><p>For any queries, please contact us via the details on our Contact page.</p>`
+};
+
+window.loadTemplate = function(type) {
+  if (TEMPLATES[type]) {
+    document.getElementById('policyEditor').innerHTML = TEMPLATES[type];
+    adminToast(`${LABELS[type]} template loaded. Click Save to apply.`, 'info');
+  }
+};
+</script>
+</body>
+</html>

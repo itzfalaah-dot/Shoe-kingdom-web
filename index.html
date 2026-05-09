@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoe Kingdom – Footwear & Bags | Badulla</title>
+  <meta name="description" content="Shoe Kingdom Badulla – Premium footwear and bags collection. Shop the latest styles online.">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="container">
+    <span>Free Delivery on Orders Over LKR 5,000 &nbsp;|&nbsp; Call Us: <a href="tel:+94000000000">+94 XX XXX XXXX</a></span>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/logo.png" alt="Shoe Kingdom" data-logo onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span style="display:none"><em>Shoe</em> Kingdom</span>
+    </a>
+
+    <div class="nav-search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search shoes, bags..." id="searchInput">
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="nav-dropdown">
+        <a href="products.html">Shop ▾</a>
+        <div class="nav-dropdown-menu cat-dropdown-menu">
+          <a href="products.html">All Products</a>
+        </div>
+      </li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="about.html#contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon-btn" title="Wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </a>
+      <a href="cart.html" class="nav-icon-btn" title="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge" style="display:none">0</span>
+      </a>
+      <button class="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <button class="mobile-nav-close">&times;</button>
+  <div class="mobile-nav-links">
+    <a href="index.html">Home</a>
+    <a href="products.html">Shop</a>
+    <div class="mobile-cat-list"></div>
+    <a href="about.html">About Us</a>
+    <a href="cart.html">Cart</a>
+    <a href="wishlist.html">Wishlist</a>
+    <a href="about.html#contact">Contact</a>
+  </div>
+</div>
+
+<!-- ============================================
+     HERO BANNER
+     ============================================ -->
+<section class="hero" id="heroBanner">
+  <div class="hero-slide active" id="heroSlide0">
+    <div class="hero-bg" id="heroBg0"></div>
+    <div class="hero-content">
+      <p class="hero-label" id="heroLabel0">New Collection</p>
+      <h1 class="hero-title" id="heroTitle0">Step Into<br>Your Style</h1>
+      <p class="hero-sub" id="heroSub0">Discover premium footwear and bags crafted for every occasion</p>
+      <a href="products.html" class="btn btn-primary btn-lg" id="heroCta0">Shop Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- Banner dots -->
+<div class="hero-dots" id="heroDots"></div>
+
+<!-- ============================================
+     FEATURE STRIP
+     ============================================ -->
+<section class="features">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
+        <div>
+          <h4>Island-Wide Delivery</h4>
+          <p>We deliver across Sri Lanka</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div>
+          <h4>Easy Returns</h4>
+          <p>7-day return policy</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h4>Authentic Products</h4>
+          <p>100% genuine quality</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.6a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 3h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 10.6a16 16 0 0 0 5.55 5.55l1.06-1.06a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.23 17"/></svg>
+        </div>
+        <div>
+          <h4>Customer Support</h4>
+          <p>WhatsApp support available</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     COLLECTION SHOWCASE SECTIONS (6 slots)
+     ============================================ -->
+<div id="collectionSections"></div>
+
+<!-- ============================================
+     PROMO BANNERS (2-col)
+     ============================================ -->
+<section class="promo-banners" id="promoBanners">
+  <div class="container">
+    <div class="promo-grid" id="promoBannerGrid"></div>
+  </div>
+</section>
+
+<!-- ============================================
+     BEST SELLER / NEW ARRIVAL / MOST WANTED TABS
+     ============================================ -->
+<section class="featured-products section-pad">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Curated For You</span>
+      <h2 class="section-title">Featured Products</h2>
+    </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="bestseller">Best Seller ⭐</button>
+      <button class="tab-btn" data-tab="newarrival">New Arrival ✨</button>
+      <button class="tab-btn" data-tab="mostwanted">Most Wanted 🔥</button>
+    </div>
+    <div id="featuredGrid" class="product-grid">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo"><em>Shoe</em> Kingdom</span>
+        <p data-site-desc>Your destination for premium footwear and bags in Badulla. Quality styles for every step.</p>
+        <div class="footer-social">
+          <a href="#" data-social="facebook" title="Facebook">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a href="#" data-social="instagram" title="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" data-social="tiktok" title="TikTok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.21 8.21 0 0 0 4.79 1.52V6.76a4.85 4.85 0 0 1-1.02-.07z"/></svg>
+          </a>
+          <a href="#" data-social="whatsapp" title="WhatsApp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul id="footerCatLinks">
+          <li><a href="products.html">All Products</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <ul>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="about.html#contact">Contact</a></li>
+          <li><a href="policy.html?type=return">Return Policy</a></li>
+          <li><a href="policy.html?type=privacy">Privacy Policy</a></li>
+          <li><a href="policy.html?type=shipping">Shipping Policy</a></li>
+          <li><a href="policy.html?type=terms">Terms & Conditions</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#" id="footerPhone">📞 +94 XX XXX XXXX</a></li>
+          <li><a href="#" id="footerEmail">✉️ info@shoekingdom.lk</a></li>
+          <li><a href="#" id="footerAddress">📍 Badulla, Sri Lanka</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Shoe Kingdom Badulla. All Rights Reserved.</span>
+      <span>Made with ❤️ by <a href="https://www.beezomedia.com" target="_blank" rel="noopener">Beezo Media</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { db } from './assets/js/firebase-config.js';
+import { loadSiteSettings, loadNavCategories, updateCartBadge, buildProductCard, showToast, toggleWishlist, isWishlisted, initMobileNav } from './assets/js/main.js';
+import {
+  doc, getDoc, collection, getDocs, query, where, limit, orderBy
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// ---- Init ----
+document.addEventListener('DOMContentLoaded', async () => {
+  updateCartBadge();
+  initMobileNav();
+  const settings = await loadSiteSettings();
+  loadNavCategories();
+  applyContactInfo(settings);
+  await loadHeroBanners(settings);
+  await loadCollectionSections(settings);
+  await loadPromoBanners(settings);
+  await loadFeaturedTab('bestseller');
+  loadFooterCategories();
+  initSearchBar();
+  initTabNav();
+});
+
+function applyContactInfo(s) {
+  if (s.phone) { const el = document.getElementById('footerPhone'); if (el) el.textContent = `📞 ${s.phone}`; }
+  if (s.email) { const el = document.getElementById('footerEmail'); if (el) el.textContent = `✉️ ${s.email}`; }
+  if (s.address) { const el = document.getElementById('footerAddress'); if (el) el.textContent = `📍 ${s.address}`; }
+}
+
+// ---- Hero Banners ----
+async function loadHeroBanners(settings) {
+  try {
+    const snap = await getDocs(collection(db, 'banners'));
+    const banners = snap.docs.map(d => d.data()).filter(b => b.active).sort((a,b) => (a.order||0)-(b.order||0));
+    if (!banners.length) {
+      // default fallback
+      document.getElementById('heroBg0').style.background = 'linear-gradient(135deg, #1A1A1A 0%, #3D3020 100%)';
+      return;
+    }
+    const hero = document.getElementById('heroBanner');
+    hero.innerHTML = '';
+    const dots = document.getElementById('heroDots');
+    dots.innerHTML = '';
+
+    banners.forEach((b, i) => {
+      const slide = document.createElement('div');
+      slide.className = `hero-slide ${i === 0 ? 'active' : ''}`;
+      slide.innerHTML = `
+        <div class="hero-bg" style="background-image:url('${b.image}');background-size:cover;background-position:center"></div>
+        <div class="hero-content">
+          <p class="hero-label">${b.label || ''}</p>
+          <h1 class="hero-title">${b.title || 'Shoe Kingdom'}</h1>
+          <p class="hero-sub">${b.subtitle || ''}</p>
+          <a href="${b.link || 'products.html'}" class="btn btn-primary btn-lg">${b.cta || 'Shop Now'}</a>
+        </div>`;
+      hero.appendChild(slide);
+
+      const dot = document.createElement('button');
+      dot.className = `hero-dot ${i === 0 ? 'active' : ''}`;
+      dot.addEventListener('click', () => goToSlide(i));
+      dots.appendChild(dot);
+    });
+
+    if (banners.length > 1) startAutoSlide(banners.length);
+  } catch(e) { console.log('Banner load error:', e); }
+}
+
+let slideInterval, currentSlide = 0, totalSlides = 1;
+function goToSlide(n) {
+  const slides = document.querySelectorAll('.hero-slide');
+  const dots = document.querySelectorAll('.hero-dot');
+  slides[currentSlide]?.classList.remove('active');
+  dots[currentSlide]?.classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide]?.classList.add('active');
+  dots[currentSlide]?.classList.add('active');
+}
+function startAutoSlide(total) {
+  totalSlides = total;
+  clearInterval(slideInterval);
+  slideInterval = setInterval(() => goToSlide((currentSlide + 1) % totalSlides), 5000);
+}
+
+// ---- Collection Sections ----
+async function loadCollectionSections(settings) {
+  const container = document.getElementById('collectionSections');
+  container.innerHTML = '';
+  const snap = await getDoc(doc(db, 'settings', 'homepage'));
+  if (!snap.exists()) return;
+  const hp = snap.data();
+  const sections = hp.collections || [];
+
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    if (!sec.collectionName || !sec.active) continue;
+    const html = await buildCollectionSection(sec, i);
+    container.insertAdjacentHTML('beforeend', html);
+    await populateCollectionProducts(sec, i);
+  }
+}
+
+async function buildCollectionSection(sec, idx) {
+  return `
+    <section class="collection-section section-pad" style="${idx % 2 === 1 ? 'background:var(--off-white)' : ''}">
+      <div class="container">
+        <div class="collection-header">
+          <div>
+            <span class="section-label">${sec.label || 'Collection'}</span>
+            <h2 class="section-title">${sec.collectionName}</h2>
+          </div>
+          <a href="products.html?collection=${encodeURIComponent(sec.collectionName)}" class="btn btn-outline-gold btn-sm">View All</a>
+        </div>
+        <div class="product-row" id="colRow_${idx}">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </section>`;
+}
+
+async function populateCollectionProducts(sec, idx) {
+  const row = document.getElementById(`colRow_${idx}`);
+  if (!row) return;
+  try {
+    let products = [];
+    // If specific product IDs are saved
+    if (sec.productIds?.length) {
+      for (const pid of sec.productIds.slice(0, 8)) {
+        const pSnap = await getDoc(doc(db, 'products', pid));
+        if (pSnap.exists()) products.push({ id: pSnap.id, ...pSnap.data() });
+      }
+    } else {
+      // Fetch by collection name
+      const q = query(collection(db, 'products'), where('collection', '==', sec.collectionName), where('active', '==', true), limit(8));
+      const snap = await getDocs(q);
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    if (!products.length) { row.innerHTML = '<p style="color:var(--ash);font-size:13px">No products found</p>'; return; }
+    row.innerHTML = products.map(p => buildProductCard(p)).join('');
+  } catch(e) { row.innerHTML = ''; }
+}
+
+// ---- Promo Banners ----
+async function loadPromoBanners(settings) {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'homepage'));
+    if (!snap.exists()) return;
+    const hp = snap.data();
+    const banners = hp.promoBanners || [];
+    const grid = document.getElementById('promoBannerGrid');
+    if (!grid || !banners.length) { document.getElementById('promoBanners').style.display = 'none'; return; }
+    grid.innerHTML = banners.filter(b => b.image).map(b => `
+      <a href="${b.link || 'products.html'}" class="promo-banner">
+        <img src="${b.image}" alt="${b.title || ''}">
+        <div class="promo-banner-content">
+          <h3>${b.title || ''}</h3>
+          <p>${b.subtitle || ''}</p>
+        </div>
+      </a>`).join('');
+  } catch(e) {}
+}
+
+// ---- Featured Tabs ----
+const tabCache = {};
+async function loadFeaturedTab(tab) {
+  const grid = document.getElementById('featuredGrid');
+  if (tabCache[tab]) { grid.innerHTML = tabCache[tab]; return; }
+  grid.innerHTML = '<div class="spinner"></div>';
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'homepage'));
+    let productIds = [];
+    if (snap.exists()) {
+      const hp = snap.data();
+      if (tab === 'bestseller') productIds = hp.bestseller || [];
+      else if (tab === 'newarrival') productIds = hp.newarrival || [];
+      else if (tab === 'mostwanted') productIds = hp.mostwanted || [];
+    }
+    let products = [];
+    if (productIds.length) {
+      for (const pid of productIds.slice(0, 8)) {
+        const pSnap = await getDoc(doc(db, 'products', pid));
+        if (pSnap.exists()) products.push({ id: pSnap.id, ...pSnap.data() });
+      }
+    }
+    if (!products.length) {
+      // fallback: latest products
+      const q = query(collection(db, 'products'), where('active', '==', true), orderBy('createdAt', 'desc'), limit(8));
+      const pSnap = await getDocs(q);
+      products = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    const html = products.length
+      ? `<div class="product-grid">${products.map(p => buildProductCard(p)).join('')}</div>`
+      : '<div class="empty-state"><p>No products yet.</p></div>';
+    tabCache[tab] = html;
+    grid.innerHTML = html;
+  } catch(e) { grid.innerHTML = '<p style="text-align:center;color:var(--ash)">Failed to load products.</p>'; }
+}
+
+function initTabNav() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadFeaturedTab(btn.dataset.tab);
+    });
+  });
+}
+
+// ---- Footer Categories ----
+async function loadFooterCategories() {
+  try {
+    const snap = await getDocs(collection(db, 'categories'));
+    const list = document.getElementById('footerCatLinks');
+    if (!list) return;
+    const cats = snap.docs.map(d => d.data());
+    list.innerHTML = `<li><a href="products.html">All Products</a></li>` +
+      cats.map(c => `<li><a href="products.html?category=${encodeURIComponent(c.name)}">${c.name}</a></li>`).join('');
+  } catch(e) {}
+}
+
+// ---- Search Bar ----
+function initSearchBar() {
+  const input = document.getElementById('searchInput');
+  if (!input) return;
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && input.value.trim()) {
+      window.location.href = `products.html?search=${encodeURIComponent(input.value.trim())}`;
+    }
+  });
+}
+</script>
+</body>
+</html>

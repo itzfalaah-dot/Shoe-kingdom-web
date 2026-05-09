@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us – Shoe Kingdom</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .about-hero { background: var(--off-white); padding: 70px 0; border-bottom: 1px solid var(--border); }
+    .about-hero h1 { font-family: var(--font-display); font-size: clamp(36px,5vw,64px); font-weight: 600; }
+    .about-hero p { font-size: 17px; color: var(--ash); max-width: 580px; line-height: 1.8; margin-top: 16px; }
+
+    .about-content { padding: 70px 0; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .about-img { border-radius: var(--radius); overflow: hidden; aspect-ratio: 4/3; background: var(--light-gray); }
+    .about-img img { width: 100%; height: 100%; object-fit: cover; }
+    .about-text h2 { font-family: var(--font-display); font-size: clamp(26px,3vw,40px); font-weight: 600; margin-bottom: 20px; }
+    .about-text p { font-size: 15px; color: var(--ash); line-height: 1.9; margin-bottom: 16px; }
+
+    .values-section { background: var(--black); padding: 70px 0; }
+    .values-section .section-title { color: var(--white); }
+    .values-section .section-label { color: var(--gold); }
+    .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 48px; }
+    .value-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius); padding: 28px; }
+    .value-icon { font-size: 36px; margin-bottom: 16px; }
+    .value-card h3 { font-size: 17px; font-weight: 600; color: var(--white); margin-bottom: 10px; }
+    .value-card p { font-size: 13px; color: var(--ash-light); line-height: 1.8; }
+
+    .contact-section { padding: 70px 0; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .contact-info h2 { font-family: var(--font-display); font-size: clamp(26px,3vw,38px); margin-bottom: 20px; }
+    .contact-item { display: flex; gap: 14px; margin-bottom: 20px; }
+    .contact-item-icon { width: 44px; height: 44px; background: var(--off-white); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+    .contact-item h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .contact-item p { font-size: 14px; color: var(--ash); }
+    .contact-item a { color: var(--gold); }
+
+    .contact-form-box { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; }
+    .contact-form-box h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 22px; }
+
+    @media (max-width: 768px) {
+      .about-grid, .values-grid, .contact-grid { grid-template-columns: 1fr; }
+      .about-grid { gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar"><div class="container"><span>Free Delivery on Orders Over LKR 5,000</span></div></div>
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo"><img src="assets/logo.png" alt="Shoe Kingdom" data-logo onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none"><em>Shoe</em> Kingdom</span></a>
+    <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="products.html">Shop</a></li><li><a href="about.html">About</a></li><li><a href="about.html#contact">Contact</a></li></ul>
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
+      <a href="cart.html" class="nav-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="cart-badge" style="display:none">0</span></a>
+      <button class="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-nav"><button class="mobile-nav-close">&times;</button><div class="mobile-nav-links"><a href="index.html">Home</a><a href="products.html">Shop</a><a href="about.html#contact">Contact</a><a href="cart.html">Cart</a></div></div>
+
+<!-- ABOUT HERO -->
+<section class="about-hero">
+  <div class="container">
+    <span class="section-label">Our Story</span>
+    <h1 id="aboutTitle">About Shoe Kingdom</h1>
+    <p id="aboutSubtitle">Your trusted destination for premium footwear and bags in Badulla, Sri Lanka.</p>
+  </div>
+</section>
+
+<!-- ABOUT CONTENT -->
+<section class="about-content">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img" id="aboutImgBox">
+        <img src="" alt="Shoe Kingdom Store" id="aboutImg" onerror="this.parentElement.style.background='var(--light-gray)'">
+      </div>
+      <div class="about-text">
+        <h2 id="aboutHeading">Who We Are</h2>
+        <div id="aboutBody">
+          <p>Shoe Kingdom is Badulla's premier footwear and accessories destination. We curate the finest collection of shoes, sandals, sneakers, and bags to keep you stepping in style every day.</p>
+          <p>Founded with a passion for quality and fashion, we bring you handpicked selections that combine comfort with contemporary design — for every occasion and every member of the family.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="values-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Why Choose Us</span>
+      <h2 class="section-title">Our Values</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card"><div class="value-icon">✨</div><h3>Quality First</h3><p>Every product in our collection is carefully selected for quality, comfort, and style.</p></div>
+      <div class="value-card"><div class="value-icon">🚚</div><h3>Island-Wide Delivery</h3><p>We deliver to every corner of Sri Lanka, fast and reliably.</p></div>
+      <div class="value-card"><div class="value-icon">💬</div><h3>Customer Care</h3><p>Our team is always ready to assist you with any questions or concerns.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Get In Touch</span>
+      <h2 class="section-title">Contact Us</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h2>We'd love to hear from you</h2>
+        <p style="color:var(--ash);font-size:14px;margin-bottom:28px;line-height:1.8">Whether you have a question about products, orders, or anything else — our team is ready to help.</p>
+        <div class="contact-item"><div class="contact-item-icon">📞</div><div><h4>Phone</h4><p><a id="contactPhone" href="#">+94 XX XXX XXXX</a></p></div></div>
+        <div class="contact-item"><div class="contact-item-icon">✉️</div><div><h4>Email</h4><p><a id="contactEmail" href="#">info@shoekingdom.lk</a></p></div></div>
+        <div class="contact-item"><div class="contact-item-icon">📍</div><div><h4>Location</h4><p id="contactAddress">Badulla, Sri Lanka</p></div></div>
+        <div class="contact-item"><div class="contact-item-icon">🕐</div><div><h4>Hours</h4><p id="contactHours">Mon – Sat: 9AM – 7PM</p></div></div>
+      </div>
+
+      <div class="contact-form-box">
+        <h3>Send a Message</h3>
+        <div class="form-group"><label class="form-label">Your Name</label><input type="text" class="form-input" id="cName" placeholder="John Perera"></div>
+        <div class="form-group"><label class="form-label">Phone / Email</label><input type="text" class="form-input" id="cContact" placeholder="07X XXX XXXX"></div>
+        <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="cMsg" placeholder="How can we help you?"></textarea></div>
+        <button class="btn btn-primary btn-full" onclick="sendMessage()">Send Message</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><span class="footer-logo"><em>Shoe</em> Kingdom</span><p data-site-desc>Premium footwear and bags in Badulla.</p>
+        <div class="footer-social">
+          <a href="#" data-social="facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" data-social="instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="#" data-social="whatsapp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Shop</h4><ul><li><a href="products.html">All Products</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul><li><a href="policy.html?type=return">Return Policy</a></li><li><a href="policy.html?type=privacy">Privacy Policy</a></li><li><a href="policy.html?type=shipping">Shipping</a></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><a id="footerPhone" href="#">📞 Contact Us</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Shoe Kingdom Badulla. All Rights Reserved.</span>
+      <span>Made with ❤️ by <a href="https://www.beezomedia.com" target="_blank">Beezo Media</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { db } from './assets/js/firebase-config.js';
+import { loadSiteSettings, updateCartBadge, showToast, initMobileNav } from './assets/js/main.js';
+import { doc, getDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.addEventListener('DOMContentLoaded', async () => {
+  updateCartBadge();
+  initMobileNav();
+  const s = await loadSiteSettings();
+  applyAbout(s);
+  applyContact(s);
+});
+
+async function applyAbout(s) {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'about'));
+    if (!snap.exists()) return;
+    const a = snap.data();
+    if (a.title) document.getElementById('aboutTitle').textContent = a.title;
+    if (a.subtitle) document.getElementById('aboutSubtitle').textContent = a.subtitle;
+    if (a.heading) document.getElementById('aboutHeading').textContent = a.heading;
+    if (a.body) document.getElementById('aboutBody').innerHTML = a.body;
+    if (a.image) { document.getElementById('aboutImg').src = a.image; }
+    if (a.hours) document.getElementById('contactHours').textContent = a.hours;
+  } catch(e) {}
+}
+
+function applyContact(s) {
+  if (s.phone) {
+    const el = document.getElementById('contactPhone');
+    if (el) { el.textContent = s.phone; el.href = `tel:${s.phone}`; }
+    const fp = document.getElementById('footerPhone');
+    if (fp) { fp.textContent = `📞 ${s.phone}`; fp.href = `tel:${s.phone}`; }
+  }
+  if (s.email) {
+    const el = document.getElementById('contactEmail');
+    if (el) { el.textContent = s.email; el.href = `mailto:${s.email}`; }
+  }
+  if (s.address) { const el = document.getElementById('contactAddress'); if (el) el.textContent = s.address; }
+}
+
+window.sendMessage = async function() {
+  const name = document.getElementById('cName').value.trim();
+  const contact = document.getElementById('cContact').value.trim();
+  const msg = document.getElementById('cMsg').value.trim();
+  if (!name || !contact || !msg) { showToast('Please fill all fields', 'error'); return; }
+  try {
+    await addDoc(collection(db, 'messages'), { name, contact, message: msg, createdAt: serverTimestamp(), read: false });
+    showToast('Message sent! We\'ll get back to you soon.', 'success');
+    document.getElementById('cName').value = '';
+    document.getElementById('cContact').value = '';
+    document.getElementById('cMsg').value = '';
+  } catch(e) { showToast('Failed to send message', 'error'); }
+};
+</script>
+</body>
+</html>

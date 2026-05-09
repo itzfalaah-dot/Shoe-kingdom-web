@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Page – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>About Page Editor</h2>
+      </div>
+      <div class="topbar-right">
+        <a href="../about.html" target="_blank" class="topbar-btn topbar-btn-outline">Preview ↗</a>
+        <button class="topbar-btn topbar-btn-primary" onclick="saveAbout()">💾 Save</button>
+      </div>
+    </div>
+
+    <div class="admin-content" style="max-width:800px">
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Hero Section</h3></div>
+        <div class="admin-section-body">
+          <div class="form-group">
+            <label class="form-label">Page Title</label>
+            <input type="text" class="form-input" id="aboutTitle" placeholder="About Shoe Kingdom">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Subtitle</label>
+            <input type="text" class="form-input" id="aboutSubtitle" placeholder="Your trusted destination for premium footwear...">
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>About Content</h3></div>
+        <div class="admin-section-body">
+          <div class="form-group">
+            <label class="form-label">Section Heading</label>
+            <input type="text" class="form-input" id="aboutHeading" placeholder="Who We Are">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Content (HTML supported)</label>
+            <textarea class="form-textarea" id="aboutBody" placeholder="<p>Your about us text here...</p>" style="min-height:200px"></textarea>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">About Image URL (from PostImages)</label>
+            <input type="url" class="form-input" id="aboutImage" placeholder="https://i.postimg.cc/...">
+            <div style="margin-top:8px;height:120px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+              <img id="aboutImgPreview" src="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Store Hours</h3></div>
+        <div class="admin-section-body">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Opening Hours Text</label>
+            <input type="text" class="form-input" id="aboutHours" placeholder="Mon – Sat: 9AM – 7PM">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML } from './admin.js';
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('about-editor');
+
+requireAuth(async () => {
+  initSidebar();
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'about'));
+    if (snap.exists()) {
+      const a = snap.data();
+      document.getElementById('aboutTitle').value = a.title || '';
+      document.getElementById('aboutSubtitle').value = a.subtitle || '';
+      document.getElementById('aboutHeading').value = a.heading || '';
+      document.getElementById('aboutBody').value = a.body || '';
+      document.getElementById('aboutImage').value = a.image || '';
+      document.getElementById('aboutHours').value = a.hours || '';
+      if (a.image) document.getElementById('aboutImgPreview').src = a.image;
+    }
+  } catch(e) {}
+});
+
+document.getElementById('aboutImage').addEventListener('input', function() {
+  document.getElementById('aboutImgPreview').src = this.value;
+  document.getElementById('aboutImgPreview').style.display = 'block';
+});
+
+window.saveAbout = async function() {
+  const data = {
+    title: document.getElementById('aboutTitle').value.trim(),
+    subtitle: document.getElementById('aboutSubtitle').value.trim(),
+    heading: document.getElementById('aboutHeading').value.trim(),
+    body: document.getElementById('aboutBody').value.trim(),
+    image: document.getElementById('aboutImage').value.trim(),
+    hours: document.getElementById('aboutHours').value.trim(),
+    updatedAt: serverTimestamp()
+  };
+  try {
+    await setDoc(doc(db, 'settings', 'about'), data);
+    adminToast('About page saved!', 'success');
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+</script>
+</body>
+</html>

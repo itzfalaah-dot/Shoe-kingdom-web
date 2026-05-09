@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories & Collections – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Categories & Collections</h2>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+        <!-- CATEGORIES -->
+        <div>
+          <div class="admin-table-box">
+            <div class="table-header">
+              <h3>Categories</h3>
+              <button class="btn btn-gold btn-sm" onclick="openCatModal()">+ Add Category</button>
+            </div>
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+              <tbody id="categoriesBody"><tr><td colspan="3" style="text-align:center;padding:30px"><div class="admin-spinner" style="margin:0 auto"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- COLLECTIONS -->
+        <div>
+          <div class="admin-table-box">
+            <div class="table-header">
+              <h3>Collections</h3>
+              <button class="btn btn-gold btn-sm" onclick="openColModal()">+ Add Collection</button>
+            </div>
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+              <tbody id="collectionsBody"><tr><td colspan="3" style="text-align:center;padding:30px"><div class="admin-spinner" style="margin:0 auto"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="adminOverlay"></div>
+
+<!-- CATEGORY MODAL -->
+<div class="admin-modal" id="catModal">
+  <div class="modal-header">
+    <h3 class="modal-title" id="catModalTitle">Add Category</h3>
+    <button class="modal-close" onclick="closeCatModal()">&times;</button>
+  </div>
+  <div class="form-group"><label class="form-label">Category Name *</label><input type="text" class="form-input" id="catName" placeholder="e.g. Footwear"></div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="catDesc" placeholder="Short description..." style="min-height:70px"></textarea></div>
+  <div class="form-group"><label class="form-label">Image URL (Optional)</label><input type="url" class="form-input" id="catImage" placeholder="https://i.postimg.cc/..."></div>
+  <div class="modal-footer">
+    <button class="btn btn-dark" onclick="closeCatModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="saveCategory()">Save Category</button>
+  </div>
+</div>
+
+<!-- COLLECTION MODAL -->
+<div class="admin-modal" id="colModal">
+  <div class="modal-header">
+    <h3 class="modal-title" id="colModalTitle">Add Collection</h3>
+    <button class="modal-close" onclick="closeColModal()">&times;</button>
+  </div>
+  <div class="form-group"><label class="form-label">Collection Name *</label><input type="text" class="form-input" id="colName" placeholder="e.g. Polo"></div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="colDesc" placeholder="Short description..." style="min-height:70px"></textarea></div>
+  <div class="form-group"><label class="form-label">Image URL (Optional)</label><input type="url" class="form-input" id="colImage" placeholder="https://i.postimg.cc/..."></div>
+  <div class="modal-footer">
+    <button class="btn btn-dark" onclick="closeColModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="saveCollection()">Save Collection</button>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML, confirmAction } from './admin.js';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('categories');
+let editingCatId = null, editingColId = null;
+
+requireAuth(async () => {
+  initSidebar();
+  await Promise.all([loadCategories(), loadCollections()]);
+});
+
+// ---- CATEGORIES ----
+async function loadCategories() {
+  const snap = await getDocs(query(collection(db, 'categories'), orderBy('name')));
+  const tbody = document.getElementById('categoriesBody');
+  if (snap.empty) { tbody.innerHTML = '<tr><td colspan="3"><div class="admin-empty"><h3>No categories yet</h3></div></td></tr>'; return; }
+  tbody.innerHTML = snap.docs.map(d => {
+    const c = d.data();
+    return `<tr>
+      <td><strong style="color:#fff">${c.name}</strong></td>
+      <td style="color:var(--muted);font-size:12px">${c.description || '—'}</td>
+      <td><div class="actions">
+        <button class="btn btn-dark btn-sm" onclick="editCategory('${d.id}','${c.name}','${c.description||''}','${c.image||''}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCategory('${d.id}','${c.name}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+window.openCatModal = function(id=null, name='', desc='', img='') {
+  editingCatId = id;
+  document.getElementById('catModalTitle').textContent = id ? 'Edit Category' : 'Add Category';
+  document.getElementById('catName').value = name;
+  document.getElementById('catDesc').value = desc;
+  document.getElementById('catImage').value = img;
+  document.getElementById('catModal').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+};
+window.closeCatModal = function() {
+  document.getElementById('catModal').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+};
+window.editCategory = function(id, name, desc, img) { openCatModal(id, name, desc, img); };
+
+window.saveCategory = async function() {
+  const name = document.getElementById('catName').value.trim();
+  if (!name) { adminToast('Category name required', 'error'); return; }
+  const data = { name, description: document.getElementById('catDesc').value.trim(), image: document.getElementById('catImage').value.trim(), updatedAt: serverTimestamp() };
+  try {
+    if (editingCatId) await updateDoc(doc(db, 'categories', editingCatId), data);
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'categories'), data); }
+    adminToast(editingCatId ? 'Category updated!' : 'Category added!', 'success');
+    closeCatModal();
+    await loadCategories();
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+
+window.deleteCategory = function(id, name) {
+  confirmAction(`Delete category "${name}"?`, async () => {
+    try { await deleteDoc(doc(db, 'categories', id)); adminToast('Category deleted', 'info'); await loadCategories(); }
+    catch(e) { adminToast('Failed to delete', 'error'); }
+  });
+};
+
+// ---- COLLECTIONS ----
+async function loadCollections() {
+  const snap = await getDocs(query(collection(db, 'collections'), orderBy('name')));
+  const tbody = document.getElementById('collectionsBody');
+  if (snap.empty) { tbody.innerHTML = '<tr><td colspan="3"><div class="admin-empty"><h3>No collections yet</h3></div></td></tr>'; return; }
+  tbody.innerHTML = snap.docs.map(d => {
+    const c = d.data();
+    return `<tr>
+      <td><strong style="color:#fff">${c.name}</strong></td>
+      <td style="color:var(--muted);font-size:12px">${c.description || '—'}</td>
+      <td><div class="actions">
+        <button class="btn btn-dark btn-sm" onclick="editCollection('${d.id}','${c.name}','${c.description||''}','${c.image||''}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCollection('${d.id}','${c.name}')">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+window.openColModal = function(id=null, name='', desc='', img='') {
+  editingColId = id;
+  document.getElementById('colModalTitle').textContent = id ? 'Edit Collection' : 'Add Collection';
+  document.getElementById('colName').value = name;
+  document.getElementById('colDesc').value = desc;
+  document.getElementById('colImage').value = img;
+  document.getElementById('colModal').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+};
+window.closeColModal = function() {
+  document.getElementById('colModal').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+};
+window.editCollection = function(id, name, desc, img) { openColModal(id, name, desc, img); };
+
+window.saveCollection = async function() {
+  const name = document.getElementById('colName').value.trim();
+  if (!name) { adminToast('Collection name required', 'error'); return; }
+  const data = { name, description: document.getElementById('colDesc').value.trim(), image: document.getElementById('colImage').value.trim(), updatedAt: serverTimestamp() };
+  try {
+    if (editingColId) await updateDoc(doc(db, 'collections', editingColId), data);
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'collections'), data); }
+    adminToast(editingColId ? 'Collection updated!' : 'Collection added!', 'success');
+    closeColModal();
+    await loadCollections();
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+
+window.deleteCollection = function(id, name) {
+  confirmAction(`Delete collection "${name}"?`, async () => {
+    try { await deleteDoc(doc(db, 'collections', id)); adminToast('Collection deleted', 'info'); await loadCollections(); }
+    catch(e) { adminToast('Failed to delete', 'error'); }
+  });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Settings – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .payment-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; }
+    .payment-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .payment-card-title { display: flex; align-items: center; gap: 12px; }
+    .payment-icon { font-size: 26px; }
+    .payment-name { font-size: 16px; font-weight: 600; color: #fff; }
+    .payment-sub { font-size: 12px; color: var(--muted); }
+    .bank-slot { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px; }
+    .bank-slot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .bank-slot-title { font-size: 13px; font-weight: 600; color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Payment Settings</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-primary" onclick="savePayments()">💾 Save Settings</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- COD -->
+      <div class="payment-card">
+        <div class="payment-card-header">
+          <div class="payment-card-title">
+            <span class="payment-icon">🚚</span>
+            <div><div class="payment-name">Cash on Delivery (COD)</div><div class="payment-sub">Customer pays when order arrives</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="codEnabled" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">COD Instructions (shown at checkout)</label>
+          <textarea class="form-textarea" id="codInstructions" placeholder="e.g. Pay in cash to our delivery rider when you receive your order." style="min-height:70px"></textarea>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">COD Surcharge (LKR, leave 0 for none)</label>
+          <input type="number" class="form-input" id="codSurcharge" placeholder="0" min="0">
+        </div>
+      </div>
+
+      <!-- BANK TRANSFER -->
+      <div class="payment-card">
+        <div class="payment-card-header">
+          <div class="payment-card-title">
+            <span class="payment-icon">🏦</span>
+            <div><div class="payment-name">Bank Transfer</div><div class="payment-sub">Up to 5 bank accounts</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="bankEnabled" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bank Transfer Instructions</label>
+          <textarea class="form-textarea" id="bankInstructions" placeholder="Transfer to one of the accounts below and upload your receipt." style="min-height:60px"></textarea>
+        </div>
+
+        <!-- 5 BANK SLOTS -->
+        <div id="bankSlots">
+          ${[1,2,3,4,5].map(i => `
+          <div class="bank-slot" id="bankSlot${i}">
+            <div class="bank-slot-header">
+              <span class="bank-slot-title">Bank Account ${i}</span>
+              <label class="toggle"><input type="checkbox" id="bank${i}Active"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Brand Name (Display)</label>
+                <input type="text" class="form-input" id="bank${i}Brand" placeholder="e.g. Shoe Kingdom">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Bank Name</label>
+                <input type="text" class="form-input" id="bank${i}Name" placeholder="e.g. Commercial Bank">
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:10px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Account Holder Name</label>
+                <input type="text" class="form-input" id="bank${i}Holder" placeholder="e.g. Shoe Kingdom (Pvt) Ltd">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Account Number</label>
+                <input type="text" class="form-input" id="bank${i}AccNo" placeholder="e.g. 8012345678">
+              </div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- PAYHERE -->
+      <div class="payment-card">
+        <div class="payment-card-header">
+          <div class="payment-card-title">
+            <span class="payment-icon">💳</span>
+            <div><div class="payment-name">Card Payment (PayHere)</div><div class="payment-sub">Visa / MasterCard / Amex</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="payhereEnabled"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">PayHere Merchant ID</label>
+            <input type="text" class="form-input" id="payhereMerchantId" placeholder="Your PayHere Merchant ID">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Merchant Secret</label>
+            <input type="password" class="form-input" id="payhereMerchantSecret" placeholder="Your Merchant Secret">
+          </div>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Mode</label>
+          <select class="form-select" id="payhereMode" style="max-width:200px">
+            <option value="sandbox">Sandbox (Testing)</option>
+            <option value="live">Live (Production)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KOKO -->
+      <div class="payment-card">
+        <div class="payment-card-header">
+          <div class="payment-card-title">
+            <span class="payment-icon">🟢</span>
+            <div><div class="payment-name">KOKO Payment</div><div class="payment-sub">Buy now, pay later</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="kokoEnabled"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">KOKO Merchant ID</label>
+            <input type="text" class="form-input" id="kokoMerchantId" placeholder="Your KOKO Merchant ID">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">KOKO API Key</label>
+            <input type="password" class="form-input" id="kokoApiKey" placeholder="Your KOKO API Key">
+          </div>
+        </div>
+        <p class="form-hint" style="margin-top:10px">KOKO integration details — contact KOKO support to get your credentials.</p>
+      </div>
+
+      <!-- PAYZY -->
+      <div class="payment-card">
+        <div class="payment-card-header">
+          <div class="payment-card-title">
+            <span class="payment-icon">🔵</span>
+            <div><div class="payment-name">Payzy</div><div class="payment-sub">Digital wallet payment</div></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="payzyEnabled"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Payzy Merchant ID</label>
+            <input type="text" class="form-input" id="payzyMerchantId" placeholder="Your Payzy Merchant ID">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Payzy API Key</label>
+            <input type="password" class="form-input" id="payzyApiKey" placeholder="Your Payzy API Key">
+          </div>
+        </div>
+        <p class="form-hint" style="margin-top:10px">Payzy integration details — contact Payzy support to get your credentials.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML } from './admin.js';
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('payments');
+
+requireAuth(async () => { initSidebar(); await loadSettings(); });
+
+async function loadSettings() {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'payment'));
+    if (!snap.exists()) return;
+    const s = snap.data();
+
+    // COD
+    document.getElementById('codEnabled').checked = s.cod?.enabled !== false;
+    document.getElementById('codInstructions').value = s.cod?.instructions || '';
+    document.getElementById('codSurcharge').value = s.cod?.surcharge || 0;
+
+    // Bank
+    document.getElementById('bankEnabled').checked = s.bank?.enabled !== false;
+    document.getElementById('bankInstructions').value = s.bank?.instructions || '';
+    const accounts = s.bank?.accounts || [];
+    accounts.forEach((acc, i) => {
+      const n = i + 1;
+      if (n > 5) return;
+      document.getElementById(`bank${n}Active`).checked = acc.active !== false;
+      document.getElementById(`bank${n}Brand`).value = acc.brandName || '';
+      document.getElementById(`bank${n}Name`).value = acc.bankName || '';
+      document.getElementById(`bank${n}Holder`).value = acc.holderName || '';
+      document.getElementById(`bank${n}AccNo`).value = acc.accountNo || '';
+    });
+
+    // PayHere
+    document.getElementById('payhereEnabled').checked = s.payhere?.enabled === true;
+    document.getElementById('payhereMerchantId').value = s.payhere?.merchantId || '';
+    document.getElementById('payhereMerchantSecret').value = s.payhere?.merchantSecret || '';
+    document.getElementById('payhereMode').value = s.payhere?.mode || 'sandbox';
+
+    // KOKO
+    document.getElementById('kokoEnabled').checked = s.koko?.enabled === true;
+    document.getElementById('kokoMerchantId').value = s.koko?.merchantId || '';
+    document.getElementById('kokoApiKey').value = s.koko?.apiKey || '';
+
+    // Payzy
+    document.getElementById('payzyEnabled').checked = s.payzy?.enabled === true;
+    document.getElementById('payzyMerchantId').value = s.payzy?.merchantId || '';
+    document.getElementById('payzyApiKey').value = s.payzy?.apiKey || '';
+  } catch(e) { adminToast('Failed to load settings', 'error'); }
+}
+
+window.savePayments = async function() {
+  const accounts = [1,2,3,4,5].map(n => ({
+    active: document.getElementById(`bank${n}Active`).checked,
+    brandName: document.getElementById(`bank${n}Brand`).value.trim(),
+    bankName: document.getElementById(`bank${n}Name`).value.trim(),
+    holderName: document.getElementById(`bank${n}Holder`).value.trim(),
+    accountNo: document.getElementById(`bank${n}AccNo`).value.trim()
+  }));
+
+  const data = {
+    cod: {
+      enabled: document.getElementById('codEnabled').checked,
+      instructions: document.getElementById('codInstructions').value.trim(),
+      surcharge: parseFloat(document.getElementById('codSurcharge').value) || 0
+    },
+    bank: {
+      enabled: document.getElementById('bankEnabled').checked,
+      instructions: document.getElementById('bankInstructions').value.trim(),
+      accounts
+    },
+    payhere: {
+      enabled: document.getElementById('payhereEnabled').checked,
+      merchantId: document.getElementById('payhereMerchantId').value.trim(),
+      merchantSecret: document.getElementById('payhereMerchantSecret').value.trim(),
+      mode: document.getElementById('payhereMode').value
+    },
+    koko: {
+      enabled: document.getElementById('kokoEnabled').checked,
+      merchantId: document.getElementById('kokoMerchantId').value.trim(),
+      apiKey: document.getElementById('kokoApiKey').value.trim()
+    },
+    payzy: {
+      enabled: document.getElementById('payzyEnabled').checked,
+      merchantId: document.getElementById('payzyMerchantId').value.trim(),
+      apiKey: document.getElementById('payzyApiKey').value.trim()
+    },
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    await setDoc(doc(db, 'settings', 'payment'), data);
+    adminToast('Payment settings saved!', 'success');
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+</script>
+</body>
+</html>

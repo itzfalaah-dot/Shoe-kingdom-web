@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout – Shoe Kingdom</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .checkout-page { padding: 40px 0 80px; }
+    .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 36px; align-items: start; }
+
+    .checkout-section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; }
+    .checkout-section h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+    .step-num { width: 28px; height: 28px; background: var(--gold); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; font-family: var(--font-body); flex-shrink: 0; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Payment methods */
+    .payment-methods { display: flex; flex-direction: column; gap: 10px; }
+    .payment-option {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .payment-option:hover { border-color: var(--gold-light); }
+    .payment-option.selected { border-color: var(--gold); background: #FFFBF0; }
+    .payment-option input[type="radio"] { accent-color: var(--gold); width: 18px; height: 18px; flex-shrink: 0; }
+    .payment-option-logo { width: 48px; height: 28px; object-fit: contain; flex-shrink: 0; }
+    .payment-option-info h4 { font-size: 14px; font-weight: 500; }
+    .payment-option-info p { font-size: 12px; color: var(--ash); }
+
+    .payment-detail-panel { display: none; margin-top: 16px; padding: 16px; background: var(--off-white); border-radius: var(--radius); }
+    .payment-detail-panel.show { display: block; }
+
+    /* Bank cards */
+    .bank-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+    .bank-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--black); }
+    .bank-card p { font-size: 13px; color: var(--ash); margin-bottom: 3px; }
+    .bank-card .acc-num { font-family: monospace; font-size: 15px; font-weight: 600; color: var(--black); letter-spacing: 2px; }
+
+    /* Order summary */
+    .order-summary { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; position: sticky; top: 90px; }
+    .order-summary h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+    .order-item { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .order-item img { width: 58px; height: 58px; object-fit: cover; border-radius: var(--radius-sm); background: var(--light-gray); flex-shrink: 0; }
+    .order-item-info { flex: 1; }
+    .order-item-name { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .order-item-meta { font-size: 12px; color: var(--ash); }
+    .order-item-price { font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 10px; }
+    .summary-row.total { font-size: 17px; font-weight: 700; border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+    .summary-row .label { color: var(--ash); }
+
+    @media (max-width: 900px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .order-summary { position: static; order: -1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar"><div class="container"><span>Secure Checkout — Shoe Kingdom</span></div></div>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo"><img src="assets/logo.png" alt="Shoe Kingdom" data-logo onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none"><em>Shoe</em> Kingdom</span></a>
+    <div style="flex:1"></div>
+    <a href="cart.html" class="btn btn-outline btn-sm">← Back to Cart</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div style="padding:24px 0 8px"><div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="cart.html">Cart</a><span>/</span><span>Checkout</span></div></div>
+  <h1 style="font-family:var(--font-display);font-size:clamp(26px,4vw,40px);font-weight:600;margin-bottom:32px">Checkout</h1>
+
+  <div class="checkout-page">
+    <div class="checkout-layout">
+      <div>
+        <!-- CONTACT INFO -->
+        <div class="checkout-section">
+          <h3><span class="step-num">1</span>Contact Information</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name *</label><input type="text" class="form-input" id="firstName" placeholder="John"></div>
+            <div class="form-group"><label class="form-label">Last Name *</label><input type="text" class="form-input" id="lastName" placeholder="Perera"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Phone *</label><input type="tel" class="form-input" id="phone" placeholder="07X XXX XXXX"></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="email" placeholder="john@email.com"></div>
+          </div>
+        </div>
+
+        <!-- DELIVERY ADDRESS -->
+        <div class="checkout-section">
+          <h3><span class="step-num">2</span>Delivery Address</h3>
+          <div class="form-group"><label class="form-label">Address Line 1 *</label><input type="text" class="form-input" id="address1" placeholder="No. 12, Main Street"></div>
+          <div class="form-group"><label class="form-label">Address Line 2</label><input type="text" class="form-input" id="address2" placeholder="Apartment, suite, etc."></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">City *</label><input type="text" class="form-input" id="city" placeholder="Badulla"></div>
+            <div class="form-group"><label class="form-label">District</label><input type="text" class="form-input" id="district" placeholder="Uva"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Order Notes</label><textarea class="form-textarea" id="notes" placeholder="Any special instructions..." style="min-height:70px"></textarea></div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="checkout-section">
+          <h3><span class="step-num">3</span>Payment Method</h3>
+          <div class="payment-methods" id="paymentMethods">
+            <!-- loaded dynamically -->
+          </div>
+          <!-- Bank Transfer Detail Panel -->
+          <div class="payment-detail-panel" id="bankPanel">
+            <p style="font-size:13px;color:var(--ash);margin-bottom:14px">Transfer to any of the accounts below and upload your receipt:</p>
+            <div id="bankCards"></div>
+            <div class="form-group" style="margin-top:14px">
+              <label class="form-label">Receipt Image URL (from PostImages)</label>
+              <input type="url" class="form-input" id="receiptUrl" placeholder="https://postimg.cc/...">
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-full" onclick="placeOrder()" id="placeOrderBtn">
+          Place Order
+        </button>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="order-summary">
+        <h3>Your Order</h3>
+        <div id="orderItems"></div>
+        <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:16px">
+          <div class="summary-row"><span class="label">Subtotal</span><span id="orderSubtotal">LKR 0</span></div>
+          <div class="summary-row"><span class="label">Delivery</span><span id="orderDelivery">—</span></div>
+          <div class="summary-row total"><span>Total</span><span id="orderTotal">LKR 0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from './assets/js/firebase-config.js';
+import { getCart, getCartTotal, showToast, loadSiteSettings } from './assets/js/main.js';
+import { doc, getDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+let paymentSettings = {};
+let deliverySettings = {};
+let selectedPayment = '';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadSiteSettings();
+  const cart = getCart();
+  if (!cart.length) { window.location.href = 'cart.html'; return; }
+  await loadSettings();
+  renderOrderSummary(cart);
+  renderPaymentMethods();
+});
+
+async function loadSettings() {
+  try {
+    const [paySnap, delSnap] = await Promise.all([
+      getDoc(doc(db, 'settings', 'payment')),
+      getDoc(doc(db, 'settings', 'delivery'))
+    ]);
+    if (paySnap.exists()) paymentSettings = paySnap.data();
+    if (delSnap.exists()) deliverySettings = delSnap.data();
+  } catch(e) {}
+}
+
+function renderOrderSummary(cart) {
+  const subtotal = getCartTotal();
+  const delivery = subtotal >= (deliverySettings.freeThreshold || 5000) ? 0 : (deliverySettings.standardCharge || 0);
+  const total = subtotal + delivery;
+
+  document.getElementById('orderItems').innerHTML = cart.map(item => `
+    <div class="order-item">
+      <img src="${item.image || 'assets/img/placeholder.jpg'}" alt="${item.name}">
+      <div class="order-item-info">
+        <div class="order-item-name">${item.name}</div>
+        <div class="order-item-meta">${item.size ? 'Size: '+item.size+' | ' : ''}Qty: ${item.qty}</div>
+      </div>
+      <div class="order-item-price">LKR ${Number(item.price * item.qty).toLocaleString()}</div>
+    </div>`).join('');
+
+  document.getElementById('orderSubtotal').textContent = `LKR ${Number(subtotal).toLocaleString()}`;
+  document.getElementById('orderDelivery').textContent = delivery === 0 ? 'Free' : `LKR ${Number(delivery).toLocaleString()}`;
+  document.getElementById('orderTotal').textContent = `LKR ${Number(total).toLocaleString()}`;
+
+  window._orderTotal = total;
+  window._orderDelivery = delivery;
+}
+
+function renderPaymentMethods() {
+  const methods = [];
+  if (paymentSettings.cod?.enabled !== false) methods.push({ id:'cod', label:'Cash on Delivery', sub:'Pay when your order arrives', icon:'🚚' });
+  if (paymentSettings.bank?.enabled !== false) methods.push({ id:'bank', label:'Bank Transfer', sub:'Direct bank transfer', icon:'🏦' });
+  if (paymentSettings.payhere?.enabled !== false) methods.push({ id:'payhere', label:'Card Payment (PayHere)', sub:'Visa / MasterCard / Amex', icon:'💳' });
+  if (paymentSettings.koko?.enabled !== false) methods.push({ id:'koko', label:'KOKO Payment', sub:'Buy now, pay later with KOKO', icon:'🟢' });
+  if (paymentSettings.payzy?.enabled !== false) methods.push({ id:'payzy', label:'Payzy', sub:'Pay with Payzy wallet', icon:'🔵' });
+
+  document.getElementById('paymentMethods').innerHTML = methods.map(m => `
+    <div class="payment-option" onclick="selectPayment('${m.id}', this)" id="pm_${m.id}">
+      <input type="radio" name="payment" value="${m.id}">
+      <span style="font-size:24px">${m.icon}</span>
+      <div class="payment-option-info">
+        <h4>${m.label}</h4>
+        <p>${m.sub}</p>
+      </div>
+    </div>`).join('');
+
+  // Load bank details
+  loadBankDetails();
+}
+
+function loadBankDetails() {
+  const banks = paymentSettings.bank?.accounts || [];
+  document.getElementById('bankCards').innerHTML = banks.filter(b => b.bankName).map(b => `
+    <div class="bank-card">
+      <h4>${b.brandName || b.bankName}</h4>
+      <p><strong>Bank:</strong> ${b.bankName}</p>
+      <p><strong>Account Holder:</strong> ${b.holderName}</p>
+      <p><strong>Account No:</strong></p>
+      <p class="acc-num">${b.accountNo}</p>
+    </div>`).join('') || '<p style="color:var(--ash);font-size:13px">Bank details not configured.</p>';
+}
+
+window.selectPayment = function(method, el) {
+  selectedPayment = method;
+  document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+  document.getElementById('bankPanel').classList.toggle('show', method === 'bank');
+};
+
+window.placeOrder = async function() {
+  const firstName = document.getElementById('firstName').value.trim();
+  const lastName = document.getElementById('lastName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address1 = document.getElementById('address1').value.trim();
+  const city = document.getElementById('city').value.trim();
+
+  if (!firstName || !lastName || !phone || !address1 || !city) { showToast('Please fill in all required fields', 'error'); return; }
+  if (!selectedPayment) { showToast('Please select a payment method', 'error'); return; }
+  if (selectedPayment === 'bank' && !document.getElementById('receiptUrl').value.trim()) {
+    showToast('Please upload your payment receipt URL', 'error'); return;
+  }
+
+  const btn = document.getElementById('placeOrderBtn');
+  btn.disabled = true; btn.textContent = 'Placing Order...';
+
+  const cart = getCart();
+  const orderData = {
+    customer: { firstName, lastName, phone, email: document.getElementById('email').value.trim() },
+    address: { address1, address2: document.getElementById('address2').value.trim(), city, district: document.getElementById('district').value.trim() },
+    notes: document.getElementById('notes').value.trim(),
+    items: cart,
+    subtotal: getCartTotal(),
+    delivery: window._orderDelivery || 0,
+    total: window._orderTotal || getCartTotal(),
+    payment: { method: selectedPayment, receiptUrl: selectedPayment === 'bank' ? document.getElementById('receiptUrl').value.trim() : '' },
+    status: 'pending',
+    createdAt: serverTimestamp()
+  };
+
+  try {
+    if (selectedPayment === 'payhere') {
+      // PayHere placeholder
+      showToast('Redirecting to PayHere...', 'success');
+      // In real implementation: initiate PayHere payment
+      setTimeout(() => { processOrder(orderData); }, 1500);
+    } else if (selectedPayment === 'koko') {
+      showToast('Redirecting to KOKO...', 'success');
+      setTimeout(() => { processOrder(orderData); }, 1500);
+    } else if (selectedPayment === 'payzy') {
+      showToast('Redirecting to Payzy...', 'success');
+      setTimeout(() => { processOrder(orderData); }, 1500);
+    } else {
+      await processOrder(orderData);
+    }
+  } catch(e) {
+    showToast('Failed to place order. Please try again.', 'error');
+    btn.disabled = false; btn.textContent = 'Place Order';
+  }
+};
+
+async function processOrder(orderData) {
+  const ref = await addDoc(collection(db, 'orders'), orderData);
+  localStorage.removeItem('sk_cart');
+  window.location.href = `order-confirm.html?id=${ref.id}`;
+}
+</script>
+</body>
+</html>

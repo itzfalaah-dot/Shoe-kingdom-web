@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .product-form-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+
+    /* TAG INPUT */
+    .tag-input-area { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); min-height: 42px; }
+    .tag { display: flex; align-items: center; gap: 5px; background: var(--surface2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 40px; font-size: 12px; color: var(--text); }
+    .tag button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; }
+    .tag-input { background: none; border: none; outline: none; font-size: 13px; color: var(--text); min-width: 80px; padding: 2px 4px; }
+
+    /* COLOR TAG */
+    .color-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); padding: 3px 10px 3px 6px; border-radius: 40px; font-size: 12px; color: var(--text); }
+    .color-tag .swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+    .color-tag button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; margin-left: 2px; }
+
+    /* VARIANTS BOX */
+    .variants-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+    .variant-toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .variant-toggle-row .form-label { margin: 0; font-size: 12px; }
+
+    /* COLOR PICKER ROW */
+    .color-add-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+    .color-add-row input[type="color"] { width: 40px; height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; padding: 3px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Products</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-primary" onclick="openProductModal()">+ Add Product</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <!-- FILTERS -->
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+        <div class="admin-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search products..." id="searchInput">
+        </div>
+        <select class="form-select" id="catFilter" style="width:160px">
+          <option value="">All Categories</option>
+        </select>
+        <select class="form-select" id="colFilter" style="width:160px">
+          <option value="">All Collections</option>
+        </select>
+        <select class="form-select" id="statusFilter" style="width:140px">
+          <option value="">All Status</option>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
+      </div>
+
+      <!-- TABLE -->
+      <div class="admin-table-box">
+        <div class="table-header">
+          <h3>All Products (<span id="productCount">0</span>)</h3>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>Product</th><th>Category</th><th>Collection</th><th>Price</th><th>Variants</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="productsBody"><tr><td colspan="7" style="text-align:center;padding:40px"><div class="admin-spinner" style="margin:0 auto"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="admin-pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="admin-overlay" id="adminOverlay" onclick="closeProductModal()"></div>
+
+<!-- PRODUCT MODAL -->
+<div class="admin-modal" id="productModal" style="max-width:900px">
+  <div class="modal-header">
+    <h3 class="modal-title" id="modalTitle">Add Product</h3>
+    <button class="modal-close" onclick="closeProductModal()">&times;</button>
+  </div>
+
+  <div class="product-form-grid">
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="form-group">
+        <label class="form-label">Product Name *</label>
+        <input type="text" class="form-input" id="pName" placeholder="e.g. Nike Air Max 270">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="pCategory">
+            <option value="">Select Category</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Collection</label>
+          <select class="form-select" id="pCollection">
+            <option value="">Select Collection</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price (LKR) *</label>
+          <input type="number" class="form-input" id="pPrice" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sale Price (LKR)</label>
+          <input type="number" class="form-input" id="pSalePrice" placeholder="Leave blank if no sale">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">SKU</label>
+          <input type="text" class="form-input" id="pSku" placeholder="SKU-001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stock Qty</label>
+          <input type="number" class="form-input" id="pStock" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Short Description</label>
+        <textarea class="form-textarea" id="pShortDesc" placeholder="Brief product description..." style="min-height:70px"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Description</label>
+        <textarea class="form-textarea" id="pDescription" placeholder="Detailed description, materials, features..."></textarea>
+      </div>
+
+      <!-- ==============================
+           VARIANTS: SIZES + COLORS
+           ============================== -->
+      <div class="form-group">
+        <label class="form-label" style="margin-bottom:10px">Product Variants</label>
+
+        <!-- SIZES BOX -->
+        <div class="variants-box" style="margin-bottom:10px">
+          <div class="variant-toggle-row">
+            <label class="form-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              Sizes
+            </label>
+            <label class="toggle" title="Enable sizes">
+              <input type="checkbox" id="pHasSizes" onchange="toggleSizes(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="sizeInputArea" style="display:none">
+            <div class="tag-input-area" id="sizeTags">
+              <input type="text" class="tag-input" placeholder="Type size and press Enter..." id="sizeTagInput">
+            </div>
+            <p class="form-hint" style="margin-top:6px">Press Enter or comma to add. e.g. 36, 37, 38, S, M, L, XL</p>
+          </div>
+        </div>
+
+        <!-- COLORS BOX -->
+        <div class="variants-box">
+          <div class="variant-toggle-row">
+            <label class="form-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              Colors
+            </label>
+            <label class="toggle" title="Enable colors">
+              <input type="checkbox" id="pHasColors" onchange="toggleColors(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div id="colorInputArea" style="display:none">
+            <!-- Added color tags display -->
+            <div class="tag-input-area" id="colorTags" style="min-height:38px;margin-bottom:8px"></div>
+            <!-- Color picker row -->
+            <div class="color-add-row">
+              <input type="color" id="colorPicker" value="#1A1A1A" title="Pick a color">
+              <input type="text" class="form-input" id="colorNameInput" placeholder="Color name  e.g. Black, Navy Blue, Red" style="font-size:13px">
+              <button class="btn btn-gold btn-sm" onclick="addColor()" style="white-space:nowrap;flex-shrink:0">+ Add</button>
+            </div>
+            <p class="form-hint" style="margin-top:6px">Pick a color swatch, enter a name, then click + Add</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGE URLS -->
+      <div class="form-group">
+        <label class="form-label">Product Images (PostImages URLs)</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="url" class="form-input" placeholder="https://i.postimg.cc/... (Image 1)" id="imgUrl0">
+          <button onclick="previewImg(0)" class="btn btn-dark btn-sm">Preview</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="url" class="form-input" placeholder="https://i.postimg.cc/... (Image 2)" id="imgUrl1">
+          <button onclick="previewImg(1)" class="btn btn-dark btn-sm">Preview</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="url" class="form-input" placeholder="https://i.postimg.cc/... (Image 3)" id="imgUrl2">
+          <button onclick="previewImg(2)" class="btn btn-dark btn-sm">Preview</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="url" class="form-input" placeholder="https://i.postimg.cc/... (Image 4)" id="imgUrl3">
+          <button onclick="previewImg(3)" class="btn btn-dark btn-sm">Preview</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Product Status</h3></div>
+        <div class="admin-section-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <span style="font-size:13px">Active (visible on store)</span>
+            <label class="toggle"><input type="checkbox" id="pActive" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badge</label>
+            <select class="form-select" id="pBadge">
+              <option value="">None</option>
+              <option value="New">New</option>
+              <option value="Sale">Sale</option>
+              <option value="Hot">Hot</option>
+              <option value="Best Seller">Best Seller</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags (comma separated)</label>
+            <input type="text" class="form-input" id="pTags" placeholder="leather, casual, sport">
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Shipping Info</h3></div>
+        <div class="admin-section-body">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Shipping Notes</label>
+            <textarea class="form-textarea" id="pShippingInfo" placeholder="Delivery details for this product..." style="min-height:70px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Size Guide</h3></div>
+        <div class="admin-section-body">
+          <textarea class="form-textarea" id="pSizeGuide" placeholder="Size guide info..." style="min-height:70px"></textarea>
+        </div>
+      </div>
+
+      <!-- Image Previews -->
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>Image Previews</h3></div>
+        <div class="admin-section-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div id="p0" style="aspect-ratio:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden"></div>
+            <div id="p1" style="aspect-ratio:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden"></div>
+            <div id="p2" style="aspect-ratio:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden"></div>
+            <div id="p3" style="aspect-ratio:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn btn-dark" onclick="closeProductModal()">Cancel</button>
+    <button class="btn btn-gold" id="saveProductBtn" onclick="saveProduct()">Save Product</button>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, formatLKR, buildSidebarHTML, confirmAction } from './admin.js';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('products');
+
+let allProducts = [], filteredProducts = [], editingId = null;
+let sizes = [];
+let colors = []; // [{ name: 'Black', hex: '#1A1A1A' }, ...]
+const PAGE_SIZE = 15;
+let currentPage = 1;
+
+requireAuth(async () => {
+  initSidebar();
+  await Promise.all([loadCategories(), loadCollections(), loadProducts()]);
+  initFilters();
+  // Attach Enter key to color name input
+  document.getElementById('colorNameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addColor(); }
+  });
+  if (new URLSearchParams(window.location.search).get('action') === 'add') openProductModal();
+});
+
+// ---- LOAD DROPDOWNS ----
+async function loadCategories() {
+  const snap = await getDocs(collection(db, 'categories'));
+  const cats = snap.docs.map(d => d.data().name);
+  ['pCategory','catFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const def = el.querySelector('option');
+    el.innerHTML = '';
+    if (def) el.appendChild(def);
+    cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; el.appendChild(o); });
+  });
+}
+
+async function loadCollections() {
+  const snap = await getDocs(collection(db, 'collections'));
+  const cols = snap.docs.map(d => d.data().name);
+  ['pCollection','colFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const def = el.querySelector('option');
+    el.innerHTML = '';
+    if (def) el.appendChild(def);
+    cols.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; el.appendChild(o); });
+  });
+}
+
+async function loadProducts() {
+  try {
+    const snap = await getDocs(query(collection(db, 'products'), orderBy('createdAt', 'desc')));
+    allProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    applyFilters();
+  } catch(e) { adminToast('Failed to load products', 'error'); }
+}
+
+// ---- FILTERS & TABLE ----
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const col = document.getElementById('colFilter').value;
+  const status = document.getElementById('statusFilter').value;
+  filteredProducts = allProducts.filter(p => {
+    if (search && !p.name?.toLowerCase().includes(search)) return false;
+    if (cat && p.category !== cat) return false;
+    if (col && p.collection !== col) return false;
+    if (status !== '' && String(p.active !== false) !== status) return false;
+    return true;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  document.getElementById('productCount').textContent = filteredProducts.length;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = filteredProducts.slice(start, start + PAGE_SIZE);
+  const tbody = document.getElementById('productsBody');
+  if (!page.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="admin-empty"><h3>No products found</h3></div></td></tr>';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+  tbody.innerHTML = page.map(p => {
+    const sizeChip = p.hasSizes && p.sizes?.length
+      ? `<span style="font-size:10px;background:rgba(59,130,246,0.12);color:#60A5FA;padding:2px 8px;border-radius:40px;margin-right:4px">Sizes: ${p.sizes.length}</span>` : '';
+    const colorDots = p.hasColors && p.colors?.length
+      ? p.colors.map(c => `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c.hex};border:1px solid rgba(255,255,255,0.2);margin-right:2px" title="${c.name}"></span>`).join('')
+      : '';
+    const colorChip = p.hasColors && p.colors?.length
+      ? `<span style="font-size:10px;background:rgba(168,85,247,0.12);color:#C084FC;padding:2px 8px;border-radius:40px;display:inline-flex;align-items:center;gap:4px">${colorDots} ${p.colors.length} color${p.colors.length>1?'s':''}</span>` : '';
+    return `<tr>
+      <td><div class="product-img-cell">
+        <img src="${p.images?.[0]||''}" alt="" onerror="this.style.background='var(--border)'">
+        <div><div class="name">${p.name}</div><div class="sub">${p.sku||''}</div></div>
+      </div></td>
+      <td>${p.category||'—'}</td>
+      <td>${p.collection||'—'}</td>
+      <td><div style="font-weight:600">${formatLKR(p.salePrice||p.price)}</div>${p.salePrice&&p.price?`<div style="font-size:11px;color:var(--muted);text-decoration:line-through">${formatLKR(p.price)}</div>`:''}</td>
+      <td style="white-space:nowrap">${sizeChip}${colorChip}${!sizeChip&&!colorChip?'<span style="color:var(--muted);font-size:12px">—</span>':''}</td>
+      <td><span class="status-badge ${p.active!==false?'status-delivered':'status-cancelled'}">${p.active!==false?'Active':'Inactive'}</span></td>
+      <td><div class="actions">
+        <button class="btn btn-dark btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}',\`${p.name.replace(/`/g,"'")}\`)">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredProducts.length / PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+  if (total <= 1) { pag.innerHTML = ''; return; }
+  pag.innerHTML = Array.from({length:total},(_,i)=>
+    `<button class="page-btn ${i+1===currentPage?'active':''}" onclick="goPage(${i+1})">${i+1}</button>`
+  ).join('');
+}
+
+window.goPage = n => { currentPage = n; renderTable(); };
+
+function initFilters() {
+  ['searchInput','catFilter','colFilter','statusFilter'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', applyFilters);
+    document.getElementById(id)?.addEventListener('change', applyFilters);
+  });
+}
+
+// ============================================
+// MODAL OPEN / CLOSE
+// ============================================
+window.openProductModal = function(id = null) {
+  editingId = id;
+  sizes = []; colors = [];
+  document.getElementById('modalTitle').textContent = id ? 'Edit Product' : 'Add Product';
+  clearForm();
+  if (id) { const p = allProducts.find(p => p.id === id); if (p) populateForm(p); }
+  document.getElementById('productModal').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+};
+
+window.closeProductModal = function() {
+  document.getElementById('productModal').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+  editingId = null;
+};
+
+function clearForm() {
+  ['pName','pCategory','pCollection','pPrice','pSalePrice','pSku','pStock',
+   'pShortDesc','pDescription','pTags','pBadge','pShippingInfo','pSizeGuide'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('pActive').checked = true;
+  // Sizes
+  document.getElementById('pHasSizes').checked = false;
+  document.getElementById('sizeInputArea').style.display = 'none';
+  document.getElementById('sizeTags').innerHTML = '<input type="text" class="tag-input" placeholder="Type size and press Enter..." id="sizeTagInput">';
+  initSizeTagInput(); sizes = [];
+  // Colors
+  document.getElementById('pHasColors').checked = false;
+  document.getElementById('colorInputArea').style.display = 'none';
+  document.getElementById('colorTags').innerHTML = '';
+  document.getElementById('colorNameInput').value = '';
+  document.getElementById('colorPicker').value = '#1A1A1A';
+  colors = [];
+  // Images
+  for (let i = 0; i < 4; i++) { document.getElementById(`imgUrl${i}`).value = ''; document.getElementById(`p${i}`).innerHTML = ''; }
+}
+
+function populateForm(p) {
+  document.getElementById('pName').value = p.name||'';
+  document.getElementById('pCategory').value = p.category||'';
+  document.getElementById('pCollection').value = p.collection||'';
+  document.getElementById('pPrice').value = p.price||'';
+  document.getElementById('pSalePrice').value = p.salePrice||'';
+  document.getElementById('pSku').value = p.sku||'';
+  document.getElementById('pStock').value = p.stock||'';
+  document.getElementById('pShortDesc').value = p.shortDesc||'';
+  document.getElementById('pDescription').value = p.description||'';
+  document.getElementById('pTags').value = p.tags||'';
+  document.getElementById('pBadge').value = p.badge||'';
+  document.getElementById('pActive').checked = p.active !== false;
+  document.getElementById('pShippingInfo').value = p.shippingInfo||'';
+  document.getElementById('pSizeGuide').value = p.sizeGuide||'';
+  // Sizes
+  if (p.hasSizes && p.sizes?.length) {
+    document.getElementById('pHasSizes').checked = true;
+    document.getElementById('sizeInputArea').style.display = 'block';
+    sizes = [...p.sizes]; renderSizeTags();
+  }
+  // Colors
+  if (p.hasColors && p.colors?.length) {
+    document.getElementById('pHasColors').checked = true;
+    document.getElementById('colorInputArea').style.display = 'block';
+    colors = [...p.colors]; renderColorTags();
+  }
+  // Images
+  (p.images||[]).forEach((url,i) => { if (i<4) { document.getElementById(`imgUrl${i}`).value=url; previewImg(i); } });
+}
+
+// ============================================
+// IMAGE PREVIEW
+// ============================================
+window.previewImg = function(idx) {
+  const url = document.getElementById(`imgUrl${idx}`).value.trim();
+  const box = document.getElementById(`p${idx}`);
+  box.innerHTML = url ? `<img src="${url}" style="width:100%;height:100%;object-fit:cover">` : '';
+};
+
+// ============================================
+// SIZES
+// ============================================
+window.toggleSizes = function(checked) {
+  document.getElementById('sizeInputArea').style.display = checked ? 'block' : 'none';
+  if (checked) initSizeTagInput();
+};
+
+function initSizeTagInput() {
+  const input = document.getElementById('sizeTagInput');
+  if (!input) return;
+  input.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ',') && input.value.trim()) {
+      e.preventDefault();
+      const val = input.value.trim().replace(',','');
+      if (val && !sizes.includes(val)) { sizes.push(val); renderSizeTags(); }
+      input.value = '';
+    }
+  });
+}
+
+function renderSizeTags() {
+  document.getElementById('sizeTags').innerHTML =
+    sizes.map((s,i) => `<span class="tag">${s}<button onclick="removeSize(${i})">&times;</button></span>`).join('') +
+    '<input type="text" class="tag-input" placeholder="Add size..." id="sizeTagInput">';
+  initSizeTagInput();
+}
+
+window.removeSize = idx => { sizes.splice(idx, 1); renderSizeTags(); };
+
+// ============================================
+// COLORS
+// ============================================
+window.toggleColors = function(checked) {
+  document.getElementById('colorInputArea').style.display = checked ? 'block' : 'none';
+};
+
+window.addColor = function() {
+  const hex = document.getElementById('colorPicker').value;
+  const name = document.getElementById('colorNameInput').value.trim();
+  if (!name) { adminToast('Please enter a color name', 'error'); return; }
+  if (colors.find(c => c.name.toLowerCase() === name.toLowerCase())) {
+    adminToast('This color name already exists', 'error'); return;
+  }
+  colors.push({ name, hex });
+  renderColorTags();
+  document.getElementById('colorNameInput').value = '';
+  document.getElementById('colorPicker').value = '#1A1A1A';
+  document.getElementById('colorNameInput').focus();
+};
+
+function renderColorTags() {
+  document.getElementById('colorTags').innerHTML = colors.map((c,i) =>
+    `<span class="color-tag">
+      <span class="swatch" style="background:${c.hex}"></span>
+      ${c.name}
+      <button onclick="removeColor(${i})">&times;</button>
+    </span>`
+  ).join('');
+}
+
+window.removeColor = idx => { colors.splice(idx, 1); renderColorTags(); };
+
+// ============================================
+// SAVE PRODUCT
+// ============================================
+window.saveProduct = async function() {
+  const name = document.getElementById('pName').value.trim();
+  const price = parseFloat(document.getElementById('pPrice').value);
+  if (!name) { adminToast('Product name is required', 'error'); return; }
+  if (!price) { adminToast('Price is required', 'error'); return; }
+
+  const images = [0,1,2,3].map(i => document.getElementById(`imgUrl${i}`).value.trim()).filter(Boolean);
+  const salePrice = parseFloat(document.getElementById('pSalePrice').value) || null;
+  const hasSizes = document.getElementById('pHasSizes').checked;
+  const hasColors = document.getElementById('pHasColors').checked;
+
+  const data = {
+    name, price, salePrice,
+    originalPrice: salePrice ? price : null,
+    category: document.getElementById('pCategory').value,
+    collection: document.getElementById('pCollection').value,
+    sku: document.getElementById('pSku').value.trim(),
+    stock: parseInt(document.getElementById('pStock').value) || null,
+    shortDesc: document.getElementById('pShortDesc').value.trim(),
+    description: document.getElementById('pDescription').value.trim(),
+    tags: document.getElementById('pTags').value.trim(),
+    badge: document.getElementById('pBadge').value,
+    active: document.getElementById('pActive').checked,
+    hasSizes, sizes: hasSizes ? sizes : [],
+    hasColors, colors: hasColors ? colors : [],
+    images,
+    shippingInfo: document.getElementById('pShippingInfo').value.trim(),
+    sizeGuide: document.getElementById('pSizeGuide').value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  const btn = document.getElementById('saveProductBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, 'products', editingId), data);
+      adminToast('Product updated!', 'success');
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, 'products'), data);
+      adminToast('Product added!', 'success');
+    }
+    closeProductModal();
+    await loadProducts();
+  } catch(e) {
+    adminToast('Failed to save product', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Product';
+  }
+};
+
+window.editProduct = id => openProductModal(id);
+
+window.deleteProduct = function(id, name) {
+  confirmAction(`Delete "${name}"? This cannot be undone.`, async () => {
+    try { await deleteDoc(doc(db, 'products', id)); adminToast('Product deleted','info'); await loadProducts(); }
+    catch(e) { adminToast('Failed to delete','error'); }
+  });
+};
+</script>
+</body>
+</html>

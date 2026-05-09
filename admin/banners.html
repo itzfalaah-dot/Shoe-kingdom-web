@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banners – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Hero Banners</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-primary" onclick="openBannerModal()">+ Add Banner</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="margin-bottom:16px;padding:14px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:var(--radius);font-size:13px;color:var(--gold)">
+        💡 Banners appear as a slideshow on your homepage hero section. Use high-quality landscape images (recommended: 1400×700px). No dark overlay will be applied.
+      </div>
+
+      <div id="bannersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">
+        <div class="admin-spinner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-overlay" id="adminOverlay" onclick="closeBannerModal()"></div>
+
+<!-- BANNER MODAL -->
+<div class="admin-modal" id="bannerModal">
+  <div class="modal-header">
+    <h3 class="modal-title" id="bannerModalTitle">Add Banner</h3>
+    <button class="modal-close" onclick="closeBannerModal()">&times;</button>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Banner Image URL * (from PostImages)</label>
+    <input type="url" class="form-input" id="bImage" placeholder="https://i.postimg.cc/..." oninput="previewBannerImg()">
+    <div style="margin-top:10px;height:140px;border-radius:var(--radius-sm);overflow:hidden;background:var(--bg);border:1px solid var(--border)">
+      <img id="bPreview" src="" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Label (small text above title)</label>
+      <input type="text" class="form-input" id="bLabel" placeholder="e.g. New Collection">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Order</label>
+      <input type="number" class="form-input" id="bOrder" placeholder="1" min="1">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Title *</label>
+    <input type="text" class="form-input" id="bTitle" placeholder="e.g. Step Into Your Style">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Subtitle</label>
+    <input type="text" class="form-input" id="bSubtitle" placeholder="e.g. Premium footwear for every occasion">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">Button Text</label>
+      <input type="text" class="form-input" id="bCta" placeholder="Shop Now">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Button Link</label>
+      <input type="text" class="form-input" id="bLink" placeholder="products.html">
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border)">
+    <span style="font-size:13px">Active (show on homepage)</span>
+    <label class="toggle"><input type="checkbox" id="bActive" checked><span class="toggle-slider"></span></label>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn btn-dark" onclick="closeBannerModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="saveBanner()">Save Banner</button>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML, confirmAction } from './admin.js';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('banners');
+let editingId = null;
+
+requireAuth(async () => { initSidebar(); await loadBanners(); });
+
+async function loadBanners() {
+  try {
+    const snap = await getDocs(query(collection(db, 'banners'), orderBy('order')));
+    const grid = document.getElementById('bannersGrid');
+    if (snap.empty) {
+      grid.innerHTML = `<div class="admin-empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><h3>No banners yet</h3><p>Add your first hero banner</p></div>`;
+      return;
+    }
+    grid.innerHTML = snap.docs.map(d => {
+      const b = d.data();
+      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <div style="height:160px;background:var(--bg);position:relative">
+          <img src="${b.image||''}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+          <div style="position:absolute;top:8px;right:8px">
+            <span style="background:${b.active?'rgba(34,197,94,0.8)':'rgba(239,68,68,0.8)'};color:#fff;font-size:10px;padding:3px 8px;border-radius:40px;font-weight:600">${b.active?'Active':'Inactive'}</span>
+          </div>
+          <div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.6);padding:3px 8px;border-radius:4px;font-size:10px;color:#fff">Order: ${b.order||1}</div>
+        </div>
+        <div style="padding:14px">
+          <div style="font-size:10px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">${b.label||''}</div>
+          <div style="font-weight:600;color:#fff;margin-bottom:4px">${b.title||'Untitled'}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${b.subtitle||''}</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-dark btn-sm" style="flex:1" onclick="editBanner('${d.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBanner('${d.id}','${b.title}')">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { adminToast('Failed to load banners', 'error'); }
+}
+
+window.openBannerModal = function(id=null) {
+  editingId = id;
+  document.getElementById('bannerModalTitle').textContent = id ? 'Edit Banner' : 'Add Banner';
+  if (!id) {
+    ['bImage','bLabel','bTitle','bSubtitle','bCta','bLink'].forEach(x => document.getElementById(x).value = '');
+    document.getElementById('bOrder').value = '1';
+    document.getElementById('bActive').checked = true;
+    document.getElementById('bPreview').src = '';
+  }
+  document.getElementById('bannerModal').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+};
+
+window.closeBannerModal = function() {
+  document.getElementById('bannerModal').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+};
+
+window.editBanner = async function(id) {
+  try {
+    const snap = await (await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js")).getDoc(doc(db, 'banners', id));
+    if (!snap.exists()) return;
+    const b = snap.data();
+    document.getElementById('bImage').value = b.image||'';
+    document.getElementById('bLabel').value = b.label||'';
+    document.getElementById('bTitle').value = b.title||'';
+    document.getElementById('bSubtitle').value = b.subtitle||'';
+    document.getElementById('bCta').value = b.cta||'';
+    document.getElementById('bLink').value = b.link||'';
+    document.getElementById('bOrder').value = b.order||1;
+    document.getElementById('bActive').checked = b.active !== false;
+    document.getElementById('bPreview').src = b.image||'';
+    openBannerModal(id);
+  } catch(e) {}
+};
+
+window.previewBannerImg = function() {
+  document.getElementById('bPreview').src = document.getElementById('bImage').value;
+  document.getElementById('bPreview').style.display = 'block';
+};
+
+window.saveBanner = async function() {
+  const image = document.getElementById('bImage').value.trim();
+  const title = document.getElementById('bTitle').value.trim();
+  if (!image || !title) { adminToast('Image URL and title are required', 'error'); return; }
+  const data = {
+    image, title,
+    label: document.getElementById('bLabel').value.trim(),
+    subtitle: document.getElementById('bSubtitle').value.trim(),
+    cta: document.getElementById('bCta').value.trim() || 'Shop Now',
+    link: document.getElementById('bLink').value.trim() || 'products.html',
+    order: parseInt(document.getElementById('bOrder').value) || 1,
+    active: document.getElementById('bActive').checked,
+    updatedAt: serverTimestamp()
+  };
+  try {
+    if (editingId) await updateDoc(doc(db, 'banners', editingId), data);
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, 'banners'), data); }
+    adminToast(editingId ? 'Banner updated!' : 'Banner added!', 'success');
+    closeBannerModal();
+    await loadBanners();
+  } catch(e) { adminToast('Failed to save banner', 'error'); }
+};
+
+window.deleteBanner = function(id, title) {
+  confirmAction(`Delete banner "${title}"?`, async () => {
+    try { await deleteDoc(doc(db, 'banners', id)); adminToast('Banner deleted', 'info'); await loadBanners(); }
+    catch(e) { adminToast('Failed to delete', 'error'); }
+  });
+};
+</script>
+</body>
+</html>

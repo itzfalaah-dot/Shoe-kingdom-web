@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme & Colors – Shoe Kingdom Admin</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .color-preview { width: 36px; height: 36px; border-radius: 6px; border: 2px solid var(--border); cursor: pointer; flex-shrink: 0; }
+    .color-row { display: flex; align-items: center; gap: 12px; }
+    .color-row .form-input { flex: 1; }
+    .font-preview { margin-top: 8px; padding: 10px 14px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 18px; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebarContainer"></div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button id="sidebarToggle" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer">☰</button>
+        <h2>Theme & Colors</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-outline" onclick="resetDefaults()">Reset Defaults</button>
+        <button class="topbar-btn topbar-btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+        <!-- COLORS -->
+        <div>
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>🎨 Brand Colors</h3></div>
+            <div class="admin-section-body">
+              <div class="form-group">
+                <label class="form-label">Gold / Accent Color</label>
+                <div class="color-row">
+                  <input type="color" class="color-preview" id="colorGoldPicker" value="#C9A84C" oninput="syncColor('colorGold',this.value)">
+                  <input type="text" class="form-input" id="colorGold" value="#C9A84C" oninput="syncColorPicker('colorGoldPicker',this.value)">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Primary Dark / Black</label>
+                <div class="color-row">
+                  <input type="color" class="color-preview" id="colorBlackPicker" value="#1A1A1A" oninput="syncColor('colorBlack',this.value)">
+                  <input type="text" class="form-input" id="colorBlack" value="#1A1A1A" oninput="syncColorPicker('colorBlackPicker',this.value)">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ash / Muted Gray</label>
+                <div class="color-row">
+                  <input type="color" class="color-preview" id="colorAshPicker" value="#7A7A7A" oninput="syncColor('colorAsh',this.value)">
+                  <input type="text" class="form-input" id="colorAsh" value="#7A7A7A" oninput="syncColorPicker('colorAshPicker',this.value)">
+                </div>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Background / Off-White</label>
+                <div class="color-row">
+                  <input type="color" class="color-preview" id="colorBgPicker" value="#F8F7F4" oninput="syncColor('colorBg',this.value)">
+                  <input type="text" class="form-input" id="colorBg" value="#F8F7F4" oninput="syncColorPicker('colorBgPicker',this.value)">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FONTS -->
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>🔤 Typography</h3></div>
+            <div class="admin-section-body">
+              <div class="form-group">
+                <label class="form-label">Display Font (headings)</label>
+                <select class="form-select" id="fontDisplay" onchange="updateFontPreview('display',this.value)">
+                  <option value="Cormorant Garamond">Cormorant Garamond (Elegant Serif)</option>
+                  <option value="Playfair Display">Playfair Display (Classic)</option>
+                  <option value="Libre Baskerville">Libre Baskerville (Bold Serif)</option>
+                  <option value="Merriweather">Merriweather (Traditional)</option>
+                  <option value="DM Serif Display">DM Serif Display (Modern)</option>
+                </select>
+                <div class="font-preview" id="displayPreview" style="font-family:'Cormorant Garamond',serif">Shoe Kingdom — Premium Footwear</div>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Body Font</label>
+                <select class="form-select" id="fontBody" onchange="updateFontPreview('body',this.value)">
+                  <option value="DM Sans">DM Sans (Clean)</option>
+                  <option value="Inter">Inter (Modern)</option>
+                  <option value="Nunito">Nunito (Friendly)</option>
+                  <option value="Poppins">Poppins (Geometric)</option>
+                  <option value="Raleway">Raleway (Elegant)</option>
+                </select>
+                <div class="font-preview" id="bodyPreview" style="font-family:'DM Sans',sans-serif;font-size:14px">Premium footwear and bags for every occasion</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STORE INFO & SOCIAL -->
+        <div>
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>🏪 Store Information</h3></div>
+            <div class="admin-section-body">
+              <div class="form-group">
+                <label class="form-label">Site Description (footer tagline)</label>
+                <textarea class="form-textarea" id="siteDesc" placeholder="Your destination for premium footwear and bags in Badulla." style="min-height:70px"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="text" class="form-input" id="phone" placeholder="+94 XX XXX XXXX">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-input" id="email" placeholder="info@shoekingdom.lk">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Store Address</label>
+                <input type="text" class="form-input" id="address" placeholder="Badulla, Sri Lanka">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Logo URL (from PostImages)</label>
+                <input type="url" class="form-input" id="logoUrl" placeholder="https://i.postimg.cc/... (or use logo.png in project folder)">
+                <p class="form-hint">Leave blank to use logo.png from project folder</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>📱 Social Media Links</h3></div>
+            <div class="admin-section-body">
+              <div class="form-group">
+                <label class="form-label">Facebook Page URL</label>
+                <input type="url" class="form-input" id="facebook" placeholder="https://facebook.com/shoekingdom">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Instagram URL</label>
+                <input type="url" class="form-input" id="instagram" placeholder="https://instagram.com/shoekingdom">
+              </div>
+              <div class="form-group">
+                <label class="form-label">TikTok URL</label>
+                <input type="url" class="form-input" id="tiktok" placeholder="https://tiktok.com/@shoekingdom">
+              </div>
+              <div class="form-group">
+                <label class="form-label">WhatsApp Number</label>
+                <input type="text" class="form-input" id="whatsapp" placeholder="+94XXXXXXXXX (with country code, no spaces)">
+                <p class="form-hint">Used for order confirmation WhatsApp button</p>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">YouTube Channel URL</label>
+                <input type="url" class="form-input" id="youtube" placeholder="https://youtube.com/@shoekingdom">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP BAR MESSAGE -->
+      <div class="admin-section">
+        <div class="admin-section-header"><h3>📢 Top Bar Announcement</h3></div>
+        <div class="admin-section-body">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">Announcement Text</label>
+            <input type="text" class="form-input" id="topbarMsg" placeholder="e.g. Free Delivery on Orders Over LKR 5,000 | Call: +94 XX XXX XXXX">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db } from '../assets/js/firebase-config.js';
+import { requireAuth, initSidebar, adminToast, buildSidebarHTML } from './admin.js';
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('customize');
+
+requireAuth(async () => { initSidebar(); await loadSettings(); });
+
+async function loadSettings() {
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'site'));
+    if (!snap.exists()) return;
+    const s = snap.data();
+    if (s.colorGold) { document.getElementById('colorGold').value = s.colorGold; document.getElementById('colorGoldPicker').value = s.colorGold; }
+    if (s.colorBlack) { document.getElementById('colorBlack').value = s.colorBlack; document.getElementById('colorBlackPicker').value = s.colorBlack; }
+    if (s.colorAsh) { document.getElementById('colorAsh').value = s.colorAsh; document.getElementById('colorAshPicker').value = s.colorAsh; }
+    if (s.colorBg) { document.getElementById('colorBg').value = s.colorBg; document.getElementById('colorBgPicker').value = s.colorBg; }
+    if (s.fontDisplay) document.getElementById('fontDisplay').value = s.fontDisplay;
+    if (s.fontBody) document.getElementById('fontBody').value = s.fontBody;
+    ['siteDesc','phone','email','address','logoUrl','facebook','instagram','tiktok','whatsapp','youtube','topbarMsg'].forEach(id => {
+      if (s[id]) document.getElementById(id).value = s[id];
+    });
+  } catch(e) {}
+}
+
+window.syncColor = function(inputId, val) { document.getElementById(inputId).value = val; };
+window.syncColorPicker = function(pickerId, val) { if (/^#[0-9A-Fa-f]{6}$/.test(val)) document.getElementById(pickerId).value = val; };
+
+window.updateFontPreview = function(type, font) {
+  const previewId = type === 'display' ? 'displayPreview' : 'bodyPreview';
+  const el = document.getElementById(previewId);
+  el.style.fontFamily = `'${font}', ${type === 'display' ? 'serif' : 'sans-serif'}`;
+  // Load font dynamically
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g,'+')}&display=swap`;
+  document.head.appendChild(link);
+};
+
+window.resetDefaults = function() {
+  document.getElementById('colorGold').value = '#C9A84C'; document.getElementById('colorGoldPicker').value = '#C9A84C';
+  document.getElementById('colorBlack').value = '#1A1A1A'; document.getElementById('colorBlackPicker').value = '#1A1A1A';
+  document.getElementById('colorAsh').value = '#7A7A7A'; document.getElementById('colorAshPicker').value = '#7A7A7A';
+  document.getElementById('colorBg').value = '#F8F7F4'; document.getElementById('colorBgPicker').value = '#F8F7F4';
+  document.getElementById('fontDisplay').value = 'Cormorant Garamond';
+  document.getElementById('fontBody').value = 'DM Sans';
+  adminToast('Defaults restored. Click Save to apply.', 'info');
+};
+
+window.saveSettings = async function() {
+  const data = {
+    colorGold: document.getElementById('colorGold').value,
+    colorBlack: document.getElementById('colorBlack').value,
+    colorAsh: document.getElementById('colorAsh').value,
+    colorBg: document.getElementById('colorBg').value,
+    fontDisplay: document.getElementById('fontDisplay').value,
+    fontBody: document.getElementById('fontBody').value,
+    siteDesc: document.getElementById('siteDesc').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    address: document.getElementById('address').value.trim(),
+    logoUrl: document.getElementById('logoUrl').value.trim(),
+    facebook: document.getElementById('facebook').value.trim(),
+    instagram: document.getElementById('instagram').value.trim(),
+    tiktok: document.getElementById('tiktok').value.trim(),
+    whatsapp: document.getElementById('whatsapp').value.trim(),
+    youtube: document.getElementById('youtube').value.trim(),
+    topbarMsg: document.getElementById('topbarMsg').value.trim(),
+    updatedAt: serverTimestamp()
+  };
+  try {
+    await setDoc(doc(db, 'settings', 'site'), data);
+    adminToast('Theme settings saved!', 'success');
+  } catch(e) { adminToast('Failed to save', 'error'); }
+};
+</script>
+</body>
+</html>

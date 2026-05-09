@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product – Shoe Kingdom</title>
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .product-detail { padding: 40px 0 80px; }
+    .product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+
+    /* GALLERY */
+    .gallery { position: sticky; top: 90px; }
+    .gallery-main { aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--light-gray); margin-bottom: 12px; }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .gallery-main img:hover { transform: scale(1.04); }
+    .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; }
+    .gallery-thumb { flex: 0 0 76px; height: 76px; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: var(--transition); background: var(--light-gray); }
+    .gallery-thumb.active { border-color: var(--gold); }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* PRODUCT INFO */
+    .product-info { padding-top: 8px; }
+    .product-info .product-category { font-size: 12px; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+    .product-info h1 { font-family: var(--font-display); font-size: clamp(24px, 3vw, 38px); font-weight: 600; line-height: 1.2; margin-bottom: 16px; }
+    .detail-price { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .detail-price .price { font-size: 26px; font-weight: 700; color: var(--black); }
+    .detail-price .original { font-size: 17px; color: var(--ash-light); text-decoration: line-through; }
+    .detail-price .discount { background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 40px; }
+
+    .product-desc { font-size: 14px; color: var(--ash); line-height: 1.8; margin-bottom: 24px; border-top: 1px solid var(--border); padding-top: 20px; }
+
+    /* SIZES */
+    .size-section { margin-bottom: 24px; }
+    .size-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--black); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .size-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .size-btn { padding: 9px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: var(--transition); background: var(--white); }
+    .size-btn:hover { border-color: var(--black); }
+    .size-btn.selected { background: var(--black); color: var(--white); border-color: var(--black); }
+    .size-btn.out { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+
+    /* QTY */
+    .qty-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .qty-control { display: flex; align-items: center; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .qty-btn { width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--off-white); font-size: 18px; cursor: pointer; transition: var(--transition); border: none; }
+    .qty-btn:hover { background: var(--black); color: var(--white); }
+    .qty-num { width: 50px; text-align: center; font-size: 15px; font-weight: 500; border: none; outline: none; background: var(--white); }
+
+    /* CTA */
+    .product-cta { display: flex; gap: 12px; margin-bottom: 24px; }
+    .product-cta .btn { flex: 1; }
+    .btn-wish { flex: 0 0 52px; width: 52px; border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; transition: var(--transition); background: var(--white); cursor: pointer; }
+    .btn-wish:hover, .btn-wish.active { border-color: #e74c3c; color: #e74c3c; }
+    .btn-wish svg { width: 20px; height: 20px; }
+
+    /* META */
+    .product-meta { border-top: 1px solid var(--border); padding-top: 20px; }
+    .meta-row { display: flex; gap: 8px; font-size: 13px; color: var(--ash); margin-bottom: 8px; }
+    .meta-row strong { color: var(--black); min-width: 90px; }
+
+    /* TABS */
+    .product-tabs { margin-top: 60px; border-top: 1px solid var(--border); padding-top: 40px; }
+    .product-tab-nav { display: flex; gap: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+    .product-tab-btn { padding: 12px 4px; font-size: 14px; font-weight: 500; color: var(--ash); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: var(--transition); background: none; border-left: none; border-right: none; border-top: none; }
+    .product-tab-btn.active { color: var(--black); border-bottom-color: var(--gold); }
+    .tab-panel { display: none; font-size: 14px; color: var(--ash); line-height: 1.8; }
+    .tab-panel.active { display: block; }
+
+    /* RELATED */
+    .related-section { padding: 60px 0; background: var(--off-white); }
+
+    @media (max-width: 768px) {
+      .product-layout { grid-template-columns: 1fr; gap: 32px; }
+      .gallery { position: static; }
+      .product-cta { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar"><div class="container"><span>Free Delivery on Orders Over LKR 5,000</span></div></div>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">
+      <img src="assets/logo.png" alt="Shoe Kingdom" data-logo onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span style="display:none"><em>Shoe</em> Kingdom</span>
+    </a>
+    <div class="nav-search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search..." id="searchInput">
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="nav-dropdown"><a href="products.html">Shop ▾</a>
+        <div class="nav-dropdown-menu cat-dropdown-menu"><a href="products.html">All Products</a></div>
+      </li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="wishlist.html" class="nav-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></a>
+      <a href="cart.html" class="nav-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="cart-badge" style="display:none">0</span></a>
+      <button class="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-nav"><button class="mobile-nav-close">&times;</button>
+  <div class="mobile-nav-links"><a href="index.html">Home</a><a href="products.html">Shop</a><div class="mobile-cat-list"></div><a href="cart.html">Cart</a></div>
+</div>
+
+<div class="container">
+  <div style="padding:20px 0 0">
+    <div class="breadcrumb" id="breadcrumb">
+      <a href="index.html">Home</a><span>/</span>
+      <a href="products.html">Shop</a><span>/</span>
+      <span id="productName">Product</span>
+    </div>
+  </div>
+
+  <div class="product-detail">
+    <div id="productContent">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATED PRODUCTS -->
+<section class="related-section">
+  <div class="container">
+    <div class="section-header"><span class="section-label">You Might Also Like</span><h2 class="section-title">Related Products</h2></div>
+    <div class="product-grid" id="relatedGrid"><div class="spinner"></div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><span class="footer-logo"><em>Shoe</em> Kingdom</span><p data-site-desc>Premium footwear and bags in Badulla.</p></div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="products.html">Shop</a></li><li><a href="about.html">About</a></li><li><a href="cart.html">Cart</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul><li><a href="policy.html?type=return">Returns</a></li><li><a href="policy.html?type=shipping">Shipping</a></li><li><a href="policy.html?type=privacy">Privacy</a></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4><ul><li><a id="footerPhone" href="#">📞 Contact Us</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Shoe Kingdom Badulla. All Rights Reserved.</span>
+      <span>Made with ❤️ by <a href="https://www.beezomedia.com" target="_blank">Beezo Media</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import { db } from './assets/js/firebase-config.js';
+import { loadSiteSettings, loadNavCategories, updateCartBadge, buildProductCard, showToast, addToCart, toggleWishlist, isWishlisted, initMobileNav, getParam } from './assets/js/main.js';
+import { doc, getDoc, collection, query, where, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+let product = null;
+let selectedSize = '';
+let qty = 1;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  updateCartBadge();
+  initMobileNav();
+  await loadSiteSettings();
+  loadNavCategories();
+  const id = getParam('id');
+  if (!id) { window.location.href = 'products.html'; return; }
+  await loadProduct(id);
+});
+
+async function loadProduct(id) {
+  try {
+    const snap = await getDoc(doc(db, 'products', id));
+    if (!snap.exists()) { document.getElementById('productContent').innerHTML = '<p style="text-align:center;padding:60px">Product not found.</p>'; return; }
+    product = { id: snap.id, ...snap.data() };
+    renderProduct();
+    loadRelated();
+  } catch(e) {
+    document.getElementById('productContent').innerHTML = '<p style="text-align:center;padding:60px;color:var(--ash)">Error loading product.</p>';
+  }
+}
+
+function renderProduct() {
+  document.title = `${product.name} – Shoe Kingdom`;
+  document.getElementById('productName').textContent = product.name;
+
+  const images = product.images?.length ? product.images : ['assets/img/placeholder.jpg'];
+  const discountPct = product.originalPrice ? Math.round((1 - product.salePrice/product.originalPrice)*100) : 0;
+  const wishActive = isWishlisted(product.id) ? 'active' : '';
+  const wishFill = isWishlisted(product.id) ? 'currentColor' : 'none';
+
+  const sizesHTML = product.hasSizes && product.sizes?.length
+    ? `<div class="size-section">
+        <div class="size-label"><span>Select Size</span></div>
+        <div class="size-options">
+          ${product.sizes.map(s => `<button class="size-btn" onclick="selectSize('${s}',this)">${s}</button>`).join('')}
+        </div>
+       </div>`
+    : '';
+
+  document.getElementById('productContent').innerHTML = `
+    <div class="product-layout">
+      <div class="gallery">
+        <div class="gallery-main">
+          <img src="${images[0]}" alt="${product.name}" id="mainImg">
+        </div>
+        ${images.length > 1 ? `<div class="gallery-thumbs">
+          ${images.map((img,i) => `
+            <div class="gallery-thumb ${i===0?'active':''}" onclick="setImg('${img}',this)">
+              <img src="${img}" alt="">
+            </div>`).join('')}
+        </div>` : ''}
+      </div>
+
+      <div class="product-info">
+        <div class="product-category">${product.category || ''} ${product.collection ? '/ '+product.collection : ''}</div>
+        <h1>${product.name}</h1>
+
+        <div class="detail-price">
+          <span class="price">LKR ${Number(product.salePrice || product.price).toLocaleString()}</span>
+          ${product.originalPrice ? `<span class="original">LKR ${Number(product.originalPrice).toLocaleString()}</span>` : ''}
+          ${discountPct > 0 ? `<span class="discount">${discountPct}% OFF</span>` : ''}
+        </div>
+
+        ${product.shortDesc ? `<p class="product-desc">${product.shortDesc}</p>` : ''}
+
+        ${sizesHTML}
+
+        <div class="qty-row">
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <input class="qty-num" type="number" value="1" min="1" id="qtyInput" readonly>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          ${product.stock ? `<span style="font-size:12px;color:var(--ash)">${product.stock} in stock</span>` : ''}
+        </div>
+
+        <div class="product-cta">
+          <button class="btn btn-black btn-lg" onclick="handleAddToCart()">Add to Cart</button>
+          <button class="btn btn-primary btn-lg" onclick="handleBuyNow()">Buy Now</button>
+          <button class="btn-wish ${wishActive}" onclick="handleWish()" id="wishBtn">
+            <svg viewBox="0 0 24 24" fill="${wishFill}" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="product-meta">
+          ${product.sku ? `<div class="meta-row"><strong>SKU:</strong><span>${product.sku}</span></div>` : ''}
+          ${product.category ? `<div class="meta-row"><strong>Category:</strong><a href="products.html?category=${encodeURIComponent(product.category)}" style="color:var(--gold)">${product.category}</a></div>` : ''}
+          ${product.collection ? `<div class="meta-row"><strong>Collection:</strong><a href="products.html?collection=${encodeURIComponent(product.collection)}" style="color:var(--gold)">${product.collection}</a></div>` : ''}
+          ${product.tags ? `<div class="meta-row"><strong>Tags:</strong><span>${product.tags}</span></div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="product-tabs">
+      <div class="product-tab-nav">
+        <button class="product-tab-btn active" onclick="switchTab('description',this)">Description</button>
+        ${product.shippingInfo ? `<button class="product-tab-btn" onclick="switchTab('shipping',this)">Shipping</button>` : ''}
+        ${product.sizeGuide ? `<button class="product-tab-btn" onclick="switchTab('sizeguide',this)">Size Guide</button>` : ''}
+      </div>
+      <div class="tab-panel active" id="tab-description">
+        ${product.description || product.shortDesc || 'No description available.'}
+      </div>
+      <div class="tab-panel" id="tab-shipping">
+        ${product.shippingInfo || ''}
+      </div>
+      <div class="tab-panel" id="tab-sizeguide">
+        ${product.sizeGuide || ''}
+      </div>
+    </div>`;
+}
+
+window.setImg = function(src, thumb) {
+  document.getElementById('mainImg').src = src;
+  document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+};
+
+window.selectSize = function(size, btn) {
+  selectedSize = size;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+};
+
+window.changeQty = function(delta) {
+  qty = Math.max(1, qty + delta);
+  document.getElementById('qtyInput').value = qty;
+};
+
+window.handleAddToCart = function() {
+  if (product.hasSizes && product.sizes?.length && !selectedSize) { showToast('Please select a size', 'error'); return; }
+  addToCart(product, selectedSize, qty);
+};
+
+window.handleBuyNow = function() {
+  if (product.hasSizes && product.sizes?.length && !selectedSize) { showToast('Please select a size', 'error'); return; }
+  addToCart(product, selectedSize, qty);
+  window.location.href = 'cart.html';
+};
+
+window.handleWish = function() {
+  toggleWishlist(product.id);
+  const btn = document.getElementById('wishBtn');
+  const active = isWishlisted(product.id);
+  btn.classList.toggle('active', active);
+  btn.querySelector('svg').setAttribute('fill', active ? 'currentColor' : 'none');
+};
+
+window.switchTab = function(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.product-tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`)?.classList.add('active');
+  btn.classList.add('active');
+};
+
+async function loadRelated() {
+  const grid = document.getElementById('relatedGrid');
+  try {
+    const q = query(collection(db, 'products'), where('category', '==', product.category), where('active', '==', true), limit(5));
+    const snap = await getDocs(q);
+    const related = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.id !== product.id).slice(0, 4);
+    grid.innerHTML = related.length ? related.map(p => buildProductCard(p)).join('') : '<p style="text-align:center;color:var(--ash)">No related products.</p>';
+  } catch(e) { grid.innerHTML = ''; }
+}
+</script>
+</body>
+</html>
