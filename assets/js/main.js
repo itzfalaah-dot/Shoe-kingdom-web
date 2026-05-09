@@ -44,10 +44,13 @@ export async function loadSiteSettings() {
 
 function applyColors(s) {
   const r = document.documentElement;
-  if (s.colorGold) r.style.setProperty('--gold', s.colorGold);
+  if (s.colorGold)  r.style.setProperty('--gold', s.colorGold);
   if (s.colorBlack) r.style.setProperty('--black', s.colorBlack);
-  if (s.colorAsh) r.style.setProperty('--ash', s.colorAsh);
-  if (s.colorBg) r.style.setProperty('--off-white', s.colorBg);
+  if (s.colorAsh)   r.style.setProperty('--ash', s.colorAsh);
+  if (s.colorBg)    r.style.setProperty('--off-white', s.colorBg);
+  // Logo height CSS variables
+  if (s.logoHeightDesktop) r.style.setProperty('--logo-h-desktop', s.logoHeightDesktop + 'px');
+  if (s.logoHeightMobile)  r.style.setProperty('--logo-h-mobile',  s.logoHeightMobile  + 'px');
 }
 
 function applyFonts(s) {

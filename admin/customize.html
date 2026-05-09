@@ -10,7 +10,22 @@
     .color-preview { width: 36px; height: 36px; border-radius: 6px; border: 2px solid var(--border); cursor: pointer; flex-shrink: 0; }
     .color-row { display: flex; align-items: center; gap: 12px; }
     .color-row .form-input { flex: 1; }
-    .font-preview { margin-top: 8px; padding: 10px 14px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 18px; }
+    .font-preview { margin-top: 8px; padding: 10px 14px; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 18px; color: var(--text); }
+    .logo-size-preview {
+      margin-top: 12px;
+      padding: 12px 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-size-preview img { object-fit: contain; display: block; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--gold); }
+    .range-val { min-width: 48px; text-align: right; font-size: 13px; color: var(--gold); font-weight: 600; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr !important; } }
   </style>
 </head>
 <body>
@@ -29,10 +44,12 @@
     </div>
 
     <div class="admin-content">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px" class="two-col">
 
-        <!-- COLORS -->
+        <!-- LEFT COLUMN -->
         <div>
+
+          <!-- COLORS -->
           <div class="admin-section">
             <div class="admin-section-header"><h3>🎨 Brand Colors</h3></div>
             <div class="admin-section-body">
@@ -80,7 +97,9 @@
                   <option value="Merriweather">Merriweather (Traditional)</option>
                   <option value="DM Serif Display">DM Serif Display (Modern)</option>
                 </select>
-                <div class="font-preview" id="displayPreview" style="font-family:'Cormorant Garamond',serif">Shoe Kingdom — Premium Footwear</div>
+                <div class="font-preview" id="displayPreview" style="font-family:'Cormorant Garamond',serif">
+                  Shoe Kingdom — Premium Footwear
+                </div>
               </div>
               <div class="form-group" style="margin:0">
                 <label class="form-label">Body Font</label>
@@ -91,20 +110,81 @@
                   <option value="Poppins">Poppins (Geometric)</option>
                   <option value="Raleway">Raleway (Elegant)</option>
                 </select>
-                <div class="font-preview" id="bodyPreview" style="font-family:'DM Sans',sans-serif;font-size:14px">Premium footwear and bags for every occasion</div>
+                <div class="font-preview" id="bodyPreview" style="font-family:'DM Sans',sans-serif;font-size:14px">
+                  Premium footwear and bags for every occasion
+                </div>
               </div>
             </div>
           </div>
+
+          <!-- TOP BAR -->
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>📢 Top Bar Announcement</h3></div>
+            <div class="admin-section-body">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Announcement Text</label>
+                <input type="text" class="form-input" id="topbarMsg" placeholder="e.g. Free Delivery on Orders Over LKR 5,000 | Call: +94 XX XXX XXXX">
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <!-- STORE INFO & SOCIAL -->
+        <!-- RIGHT COLUMN -->
         <div>
+
+          <!-- LOGO SETTINGS -->
+          <div class="admin-section">
+            <div class="admin-section-header"><h3>🖼️ Logo Settings</h3></div>
+            <div class="admin-section-body">
+              <div class="form-group">
+                <label class="form-label">Logo URL (from PostImages)</label>
+                <input type="url" class="form-input" id="logoUrl" placeholder="https://i.postimg.cc/... (leave blank to use logo.png)" oninput="updateLogoPreview()">
+                <p class="form-hint">Leave blank to use <strong>logo.png</strong> from the assets folder</p>
+              </div>
+
+              <!-- LOGO SIZE DESKTOP -->
+              <div class="form-group">
+                <label class="form-label">Logo Height – Desktop</label>
+                <div class="range-row">
+                  <input type="range" id="logoHeightDesktop" min="28" max="80" step="2" value="42" oninput="updateLogoPreview()">
+                  <span class="range-val"><span id="logoHeightDesktopVal">42</span>px</span>
+                </div>
+                <p class="form-hint">Recommended: 36–54px for most logos</p>
+              </div>
+
+              <!-- LOGO SIZE MOBILE -->
+              <div class="form-group">
+                <label class="form-label">Logo Height – Mobile</label>
+                <div class="range-row">
+                  <input type="range" id="logoHeightMobile" min="24" max="60" step="2" value="34" oninput="updateLogoPreview()">
+                  <span class="range-val"><span id="logoHeightMobileVal">34</span>px</span>
+                </div>
+                <p class="form-hint">Recommended: 28–44px for mobile</p>
+              </div>
+
+              <!-- LIVE PREVIEW -->
+              <div class="logo-size-preview">
+                <div style="background:#fff;padding:8px 16px;border-radius:6px;display:flex;align-items:center;gap:8px;flex:1">
+                  <img id="logoPreviewImg" src="../assets/logo.png" alt="Logo preview"
+                       style="height:42px;object-fit:contain;display:block"
+                       onerror="this.style.display='none';document.getElementById('logoFallbackText').style.display='block'">
+                  <span id="logoFallbackText" style="display:none;font-weight:700;font-size:18px;color:#1A1A1A">Shoe Kingdom</span>
+                </div>
+                <div style="font-size:11px;color:var(--muted);text-align:center">
+                  Live preview<br>(desktop size)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STORE INFO -->
           <div class="admin-section">
             <div class="admin-section-header"><h3>🏪 Store Information</h3></div>
             <div class="admin-section-body">
               <div class="form-group">
                 <label class="form-label">Site Description (footer tagline)</label>
-                <textarea class="form-textarea" id="siteDesc" placeholder="Your destination for premium footwear and bags in Badulla." style="min-height:70px"></textarea>
+                <textarea class="form-textarea" id="siteDesc" placeholder="Your destination for premium footwear and bags in Badulla." style="min-height:65px"></textarea>
               </div>
               <div class="form-group">
                 <label class="form-label">Phone Number</label>
@@ -118,14 +198,10 @@
                 <label class="form-label">Store Address</label>
                 <input type="text" class="form-input" id="address" placeholder="Badulla, Sri Lanka">
               </div>
-              <div class="form-group" style="margin:0">
-                <label class="form-label">Logo URL (from PostImages)</label>
-                <input type="url" class="form-input" id="logoUrl" placeholder="https://i.postimg.cc/... (or use logo.png in project folder)">
-                <p class="form-hint">Leave blank to use logo.png from project folder</p>
-              </div>
             </div>
           </div>
 
+          <!-- SOCIAL LINKS -->
           <div class="admin-section">
             <div class="admin-section-header"><h3>📱 Social Media Links</h3></div>
             <div class="admin-section-body">
@@ -152,18 +228,13 @@
               </div>
             </div>
           </div>
+
         </div>
       </div>
 
-      <!-- TOP BAR MESSAGE -->
-      <div class="admin-section">
-        <div class="admin-section-header"><h3>📢 Top Bar Announcement</h3></div>
-        <div class="admin-section-body">
-          <div class="form-group" style="margin:0">
-            <label class="form-label">Announcement Text</label>
-            <input type="text" class="form-input" id="topbarMsg" placeholder="e.g. Free Delivery on Orders Over LKR 5,000 | Call: +94 XX XXX XXXX">
-          </div>
-        </div>
+      <!-- SAVE BOTTOM -->
+      <div style="text-align:center;padding:10px 0 20px">
+        <button class="btn btn-gold btn-lg" onclick="saveSettings()">💾 Save All Settings</button>
       </div>
 
     </div>
@@ -177,74 +248,145 @@ import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/fi
 
 document.getElementById('sidebarContainer').innerHTML = buildSidebarHTML('customize');
 
-requireAuth(async () => { initSidebar(); await loadSettings(); });
+requireAuth(async () => {
+  initSidebar();
+  await loadSettings();
+  initRangeListeners();
+});
 
+// ── Load ───────────────────────────────────────────────────────
 async function loadSettings() {
   try {
     const snap = await getDoc(doc(db, 'settings', 'site'));
     if (!snap.exists()) return;
     const s = snap.data();
-    if (s.colorGold) { document.getElementById('colorGold').value = s.colorGold; document.getElementById('colorGoldPicker').value = s.colorGold; }
+
+    if (s.colorGold)  { document.getElementById('colorGold').value = s.colorGold;   document.getElementById('colorGoldPicker').value  = s.colorGold; }
     if (s.colorBlack) { document.getElementById('colorBlack').value = s.colorBlack; document.getElementById('colorBlackPicker').value = s.colorBlack; }
-    if (s.colorAsh) { document.getElementById('colorAsh').value = s.colorAsh; document.getElementById('colorAshPicker').value = s.colorAsh; }
-    if (s.colorBg) { document.getElementById('colorBg').value = s.colorBg; document.getElementById('colorBgPicker').value = s.colorBg; }
+    if (s.colorAsh)   { document.getElementById('colorAsh').value = s.colorAsh;     document.getElementById('colorAshPicker').value   = s.colorAsh; }
+    if (s.colorBg)    { document.getElementById('colorBg').value = s.colorBg;       document.getElementById('colorBgPicker').value    = s.colorBg; }
+
     if (s.fontDisplay) document.getElementById('fontDisplay').value = s.fontDisplay;
-    if (s.fontBody) document.getElementById('fontBody').value = s.fontBody;
-    ['siteDesc','phone','email','address','logoUrl','facebook','instagram','tiktok','whatsapp','youtube','topbarMsg'].forEach(id => {
-      if (s[id]) document.getElementById(id).value = s[id];
-    });
-  } catch(e) {}
+    if (s.fontBody)    document.getElementById('fontBody').value    = s.fontBody;
+
+    // Logo
+    if (s.logoUrl) {
+      document.getElementById('logoUrl').value = s.logoUrl;
+      document.getElementById('logoPreviewImg').src = s.logoUrl;
+      document.getElementById('logoPreviewImg').style.display = 'block';
+    }
+    if (s.logoHeightDesktop) {
+      document.getElementById('logoHeightDesktop').value = s.logoHeightDesktop;
+      document.getElementById('logoHeightDesktopVal').textContent = s.logoHeightDesktop;
+      document.getElementById('logoPreviewImg').style.height = s.logoHeightDesktop + 'px';
+    }
+    if (s.logoHeightMobile) {
+      document.getElementById('logoHeightMobile').value = s.logoHeightMobile;
+      document.getElementById('logoHeightMobileVal').textContent = s.logoHeightMobile;
+    }
+
+    // Store info & social
+    const fields = ['siteDesc','phone','email','address','facebook','instagram','tiktok','whatsapp','youtube','topbarMsg'];
+    fields.forEach(id => { if (s[id]) document.getElementById(id).value = s[id]; });
+
+  } catch(e) { adminToast('Failed to load settings', 'error'); }
 }
 
-window.syncColor = function(inputId, val) { document.getElementById(inputId).value = val; };
-window.syncColorPicker = function(pickerId, val) { if (/^#[0-9A-Fa-f]{6}$/.test(val)) document.getElementById(pickerId).value = val; };
+// ── Range listeners ────────────────────────────────────────────
+function initRangeListeners() {
+  document.getElementById('logoHeightDesktop').addEventListener('input', function() {
+    document.getElementById('logoHeightDesktopVal').textContent = this.value;
+    document.getElementById('logoPreviewImg').style.height = this.value + 'px';
+  });
+  document.getElementById('logoHeightMobile').addEventListener('input', function() {
+    document.getElementById('logoHeightMobileVal').textContent = this.value;
+  });
+}
 
+// ── Logo preview ───────────────────────────────────────────────
+window.updateLogoPreview = function() {
+  const url = document.getElementById('logoUrl').value.trim();
+  const h = document.getElementById('logoHeightDesktop').value;
+  const img = document.getElementById('logoPreviewImg');
+  const fallback = document.getElementById('logoFallbackText');
+  img.style.height = h + 'px';
+  if (url) {
+    img.src = url;
+    img.style.display = 'block';
+    fallback.style.display = 'none';
+  } else {
+    img.src = '../assets/logo.png';
+    img.style.display = 'block';
+    fallback.style.display = 'none';
+  }
+};
+
+// ── Color sync ─────────────────────────────────────────────────
+window.syncColor = function(inputId, val) {
+  document.getElementById(inputId).value = val;
+};
+window.syncColorPicker = function(pickerId, val) {
+  if (/^#[0-9A-Fa-f]{6}$/.test(val)) document.getElementById(pickerId).value = val;
+};
+
+// ── Font preview ───────────────────────────────────────────────
 window.updateFontPreview = function(type, font) {
   const previewId = type === 'display' ? 'displayPreview' : 'bodyPreview';
   const el = document.getElementById(previewId);
   el.style.fontFamily = `'${font}', ${type === 'display' ? 'serif' : 'sans-serif'}`;
-  // Load font dynamically
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g,'+')}&display=swap`;
+  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}&display=swap`;
   document.head.appendChild(link);
 };
 
+// ── Reset ──────────────────────────────────────────────────────
 window.resetDefaults = function() {
-  document.getElementById('colorGold').value = '#C9A84C'; document.getElementById('colorGoldPicker').value = '#C9A84C';
+  document.getElementById('colorGold').value  = '#C9A84C'; document.getElementById('colorGoldPicker').value  = '#C9A84C';
   document.getElementById('colorBlack').value = '#1A1A1A'; document.getElementById('colorBlackPicker').value = '#1A1A1A';
-  document.getElementById('colorAsh').value = '#7A7A7A'; document.getElementById('colorAshPicker').value = '#7A7A7A';
-  document.getElementById('colorBg').value = '#F8F7F4'; document.getElementById('colorBgPicker').value = '#F8F7F4';
+  document.getElementById('colorAsh').value   = '#7A7A7A'; document.getElementById('colorAshPicker').value   = '#7A7A7A';
+  document.getElementById('colorBg').value    = '#F8F7F4'; document.getElementById('colorBgPicker').value    = '#F8F7F4';
   document.getElementById('fontDisplay').value = 'Cormorant Garamond';
-  document.getElementById('fontBody').value = 'DM Sans';
+  document.getElementById('fontBody').value    = 'DM Sans';
+  document.getElementById('logoHeightDesktop').value = 42;
+  document.getElementById('logoHeightDesktopVal').textContent = 42;
+  document.getElementById('logoHeightMobile').value = 34;
+  document.getElementById('logoHeightMobileVal').textContent = 34;
+  document.getElementById('logoPreviewImg').style.height = '42px';
   adminToast('Defaults restored. Click Save to apply.', 'info');
 };
 
+// ── Save ───────────────────────────────────────────────────────
 window.saveSettings = async function() {
   const data = {
-    colorGold: document.getElementById('colorGold').value,
+    colorGold:  document.getElementById('colorGold').value,
     colorBlack: document.getElementById('colorBlack').value,
-    colorAsh: document.getElementById('colorAsh').value,
-    colorBg: document.getElementById('colorBg').value,
+    colorAsh:   document.getElementById('colorAsh').value,
+    colorBg:    document.getElementById('colorBg').value,
     fontDisplay: document.getElementById('fontDisplay').value,
-    fontBody: document.getElementById('fontBody').value,
-    siteDesc: document.getElementById('siteDesc').value.trim(),
-    phone: document.getElementById('phone').value.trim(),
-    email: document.getElementById('email').value.trim(),
-    address: document.getElementById('address').value.trim(),
-    logoUrl: document.getElementById('logoUrl').value.trim(),
-    facebook: document.getElementById('facebook').value.trim(),
+    fontBody:    document.getElementById('fontBody').value,
+    logoUrl:     document.getElementById('logoUrl').value.trim(),
+    logoHeightDesktop: parseInt(document.getElementById('logoHeightDesktop').value) || 42,
+    logoHeightMobile:  parseInt(document.getElementById('logoHeightMobile').value)  || 34,
+    siteDesc:  document.getElementById('siteDesc').value.trim(),
+    phone:     document.getElementById('phone').value.trim(),
+    email:     document.getElementById('email').value.trim(),
+    address:   document.getElementById('address').value.trim(),
+    facebook:  document.getElementById('facebook').value.trim(),
     instagram: document.getElementById('instagram').value.trim(),
-    tiktok: document.getElementById('tiktok').value.trim(),
-    whatsapp: document.getElementById('whatsapp').value.trim(),
-    youtube: document.getElementById('youtube').value.trim(),
+    tiktok:    document.getElementById('tiktok').value.trim(),
+    whatsapp:  document.getElementById('whatsapp').value.trim(),
+    youtube:   document.getElementById('youtube').value.trim(),
     topbarMsg: document.getElementById('topbarMsg').value.trim(),
     updatedAt: serverTimestamp()
   };
   try {
     await setDoc(doc(db, 'settings', 'site'), data);
-    adminToast('Theme settings saved!', 'success');
-  } catch(e) { adminToast('Failed to save', 'error'); }
+    adminToast('✅ Settings saved!', 'success');
+  } catch(e) {
+    console.error(e);
+    adminToast('❌ Failed to save settings', 'error');
+  }
 };
 </script>
 </body>
